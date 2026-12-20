@@ -623,17 +623,17 @@ export class PortfolioComponent implements OnInit {
     const slot = index % 6;
     switch (slot) {
       case 0:
-        return 'md:col-span-7';
+        return 'md:col-span-7 lg:col-span-7';
       case 1:
-        return 'w-[86%] ml-auto md:w-full md:ml-0 md:col-span-4 md:col-start-9 md:mt-20 lg:mt-28';
+        return 'w-[86%] ml-auto md:w-full md:ml-0 md:col-span-5 lg:col-span-4 lg:col-start-9 md:mt-16 lg:mt-28';
       case 2:
-        return 'w-[88%] md:w-full md:col-span-4 md:col-start-2 md:-mt-6 lg:-mt-14';
+        return 'w-[88%] md:w-full md:col-span-5 lg:col-span-4 lg:col-start-2 lg:-mt-14';
       case 3:
-        return 'md:col-span-6 md:col-start-7 md:mt-8 lg:mt-12';
+        return 'md:col-span-7 lg:col-span-6 lg:col-start-7 md:mt-8 lg:mt-12';
       case 4:
-        return 'md:col-span-6 md:mt-4';
+        return 'md:col-span-6 lg:col-span-6 md:mt-4';
       default:
-        return 'w-[88%] ml-auto md:w-full md:ml-0 md:col-span-5 md:col-start-8 md:mt-14 lg:mt-24';
+        return 'w-[88%] ml-auto md:w-full md:ml-0 md:col-span-6 lg:col-span-5 lg:col-start-8 md:mt-12 lg:mt-24';
     }
   }
 

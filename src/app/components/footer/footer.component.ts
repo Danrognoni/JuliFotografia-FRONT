@@ -124,8 +124,8 @@ import { MotionService } from '../../services/motion.service';
         <!-- Monumental Editorial Signature Wordmark -->
         <div class="py-10 sm:py-14 border-b border-[#f2ede4]/10 select-none overflow-hidden">
           <p
-            class="font-display font-light text-center uppercase tracking-[0.06em] leading-[0.88] text-[#f2ede4]/92"
-            style="font-size: clamp(2.4rem, 9.6vw, 9.5rem);"
+            class="font-display font-light text-center uppercase tracking-[0.06em] leading-[0.88] text-[#f2ede4]/92 break-words"
+            style="font-size: clamp(2rem, 8.8vw, 9.2rem);"
           >
             {{ siteContentService.content().brandName || 'Julieta Marateo' }}
           </p>

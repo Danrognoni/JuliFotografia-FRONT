@@ -103,8 +103,8 @@ import { getContrastTheme, resolveEditorialBg } from '../../utils/color-contrast
         <!-- Monumental Art-Magazine Name Headline Spanning the Spread -->
         <div appScrollReveal="fade-up" class="mb-12 sm:mb-16 lg:mb-20">
           <h2
-            class="editorial-title tracking-[-0.03em]"
-            style="font-size: clamp(3rem, 8.2vw, 7.6rem);"
+            class="editorial-title tracking-[-0.03em] break-words"
+            style="font-size: clamp(2.6rem, 8vw, 7.6rem);"
             [style.color]="theme().textPrimary"
           >
             <span class="block">{{ nameParts().first }}</span>
@@ -192,7 +192,7 @@ import { getContrastTheme, resolveEditorialBg } from '../../utils/color-contrast
             <div
               appScrollReveal="fade-up"
               [revealDelay]="260"
-              class="grid grid-cols-3 gap-4 py-6 border-y"
+              class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 py-6 border-y"
               [style.borderColor]="theme().borderColor"
             >
               <div>

@@ -80,19 +80,19 @@ import { MotionService } from '../../services/motion.service';
         <div class="relative flex flex-col items-center justify-center py-6 sm:py-10">
           <!-- Monumental Split Titles behind/flanking the Portrait on Desktop -->
           <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-4">
-            <!-- Left Cinema Title -->
-            <div #leftTitle class="lg:col-span-4 text-left lg:text-right order-2 lg:order-1 will-change-transform">
+            <!-- Left Cinema Title (Top-left on mobile, left of portrait on desktop) -->
+            <div #leftTitle class="lg:col-span-4 text-left lg:text-right order-1 will-change-transform">
               <span class="font-mono-meta text-[#8f877b] block mb-2 lg:mb-3">Capítulo</span>
               <h2
                 class="font-display font-light text-[#f2ede4] leading-[0.94] tracking-[-0.02em]"
-                style="font-size: clamp(2.75rem, 6vw, 5.75rem);"
+                style="font-size: clamp(2.5rem, 6vw, 5.75rem);"
               >
                 {{ siteContentService.content().storyKickerLeft || 'Detrás' }}
               </h2>
             </div>
 
             <!-- Expanding Fine-Art Portrait Plate (Zero card box) -->
-            <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center">
+            <div class="lg:col-span-4 order-2 flex flex-col items-center">
               <div
                 #portraitPlate
                 class="relative w-full max-w-[330px] sm:max-w-[380px] lg:max-w-[430px] aspect-[4/5] overflow-hidden bg-[#141210] shadow-[0_32px_90px_rgba(0,0,0,0.75)] will-change-transform"
@@ -113,7 +113,7 @@ import { MotionService } from '../../services/motion.service';
             <div #rightTitle class="lg:col-span-4 text-right lg:text-left order-3 will-change-transform">
               <h2
                 class="font-display italic font-light text-[#f2ede4] leading-[0.94] tracking-[-0.02em]"
-                style="font-size: clamp(2.75rem, 6vw, 5.75rem);"
+                style="font-size: clamp(2.5rem, 6vw, 5.75rem);"
               >
                 {{ siteContentService.content().storyKickerRight || 'del lente' }}
               </h2>

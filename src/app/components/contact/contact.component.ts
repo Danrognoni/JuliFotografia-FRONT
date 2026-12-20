@@ -106,8 +106,8 @@ import { getContrastTheme, resolveEditorialBg } from '../../utils/color-contrast
         <!-- Monumental Editorial Invitation -->
         <div appScrollReveal="fade-up" class="mb-16 sm:mb-24 max-w-5xl">
           <h2
-            class="editorial-title"
-            style="font-size: clamp(2.75rem, 6.8vw, 6.4rem);"
+            class="editorial-title break-words"
+            style="font-size: clamp(2.35rem, 6.6vw, 6.4rem);"
             [style.color]="theme().textPrimary"
           >
             {{ siteContentService.content().contactTitle || '¡Contactate conmigo!' }}

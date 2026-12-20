@@ -29,8 +29,8 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
 
   @Input() revealAnimation?: RevealAnimationType;
   @Input() revealDelay: number | null = null;
-  @Input() revealThreshold = 0.08;
-  @Input() revealRootMargin = '0px 0px -24px 0px';
+  @Input() revealThreshold = 0.02;
+  @Input() revealRootMargin = '60px 0px 60px 0px';
   @Input() revealOnce = true;
   @Input() revealDisabled = false;
 
@@ -66,7 +66,7 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
       this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
               this.renderer.addClass(nativeEl, 'is-revealed');
               if (this.revealOnce && this.observer) {
                 this.observer.unobserve(nativeEl);

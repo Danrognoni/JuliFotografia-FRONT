@@ -137,7 +137,7 @@ import { getContrastTheme, resolveEditorialBg } from '../../utils/color-contrast
               <div class="lg:col-span-8">
                 <h1
                   class="editorial-title break-words"
-                  style="font-size: clamp(2.8rem, 7.6vw, 7.2rem);"
+                  style="font-size: clamp(2.1rem, 7vw, 7rem); overflow-wrap: anywhere;"
                   [style.color]="theme().textPrimary"
                 >
                   {{ album()!.title || album()!.name }}
@@ -201,9 +201,9 @@ import { getContrastTheme, resolveEditorialBg } from '../../utils/color-contrast
                   >
                     <div class="relative overflow-hidden bg-[#171513] editorial-frame">
                       <img
-                        [src]="albumService.getImageUrl(photo.imageUrl, isWidePhoto(photo, i) ? 1600 : 1100)"
+                        [src]="albumService.getImageUrl(photo.imageUrl, isWidePhoto(photo, i) ? 1400 : 1000)"
                         [alt]="photo.caption || (album()!.title + ' — Fotografía ' + (i + 1))"
-                        loading="lazy"
+                        [attr.loading]="i < 2 ? 'eager' : 'lazy'"
                         decoding="async"
                         class="w-full h-auto block object-cover transition-transform duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                       />
@@ -489,9 +489,11 @@ export class AlbumDetailComponent implements OnInit, OnDestroy {
 
   @ViewChild('photoCanvas') photoCanvasComponent?: PhotoCanvasComponent;
 
-  readonly resolvedBg = computed(() =>
-    resolveEditorialBg(this.album()?.backgroundColor, '#f2ede4')
-  );
+  readonly resolvedBg = computed(() => {
+    const alb = this.album();
+    const darkroomSeries = alb?.id === 'moda' || alb?.id === 'mirada-libre';
+    return resolveEditorialBg(alb?.backgroundColor, darkroomSeries ? '#0e0d0c' : '#f2ede4');
+  });
 
   readonly theme = computed(() => getContrastTheme(this.resolvedBg()));
 
