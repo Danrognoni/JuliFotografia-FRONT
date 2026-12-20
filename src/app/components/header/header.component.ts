@@ -3,219 +3,143 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { SiteContentService } from '../../services/site-content.service';
 import { PhysicalStoreService } from '../../services/physical-store.service';
+import { AlbumService } from '../../services/album.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
-import { isLightColor } from '../../utils/color-contrast.util';
+import { MotionService } from '../../services/motion.service';
+import { isLightColor, resolveEditorialBg } from '../../utils/color-contrast.util';
+
+interface EditorialNavItem {
+  id: string;
+  index: string;
+  label: string;
+  subtitle: string;
+  previewUrl: string;
+  visible: boolean;
+  isHiddenDraft?: boolean;
+}
 
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [CommonModule],
   template: `
-    <header 
-      class="fixed left-0 right-0 transition-all duration-300 pointer-events-none"
+    <header
+      class="fixed left-0 right-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       [ngClass]="[
         authService.isAdmin() ? 'top-0 md:top-[38px]' : 'top-0',
         mobileMenuOpen() ? 'z-[100]' : 'z-50',
-        !isScrolled() && !mobileMenuOpen() ? 'bg-transparent border-b border-transparent py-5 sm:py-6' : '',
-        (isScrolled() || mobileMenuOpen()) && activeSectionIsLight() ? 'bg-white/80 text-neutral-900 backdrop-blur-xl border-b border-neutral-900/10 shadow-[0_10px_30px_rgba(0,0,0,0.08)] py-2 sm:py-2.5' : '',
-        (isScrolled() || mobileMenuOpen()) && !activeSectionIsLight() ? 'bg-neutral-950/85 text-white backdrop-blur-xl border-b border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.4)] py-2 sm:py-2.5' : ''
+        !isScrolled() && !mobileMenuOpen() ? 'bg-transparent text-[#f2ede4] py-5 sm:py-7 border-b border-transparent' : '',
+        (isScrolled() && !mobileMenuOpen()) && activeSectionIsLight() ? 'bg-[#f2ede4]/92 text-[#12100e] backdrop-blur-md border-b border-[#12100e]/10 py-3' : '',
+        (isScrolled() && !mobileMenuOpen()) && !activeSectionIsLight() ? 'bg-[#0b0a09]/90 text-[#f2ede4] backdrop-blur-md border-b border-[#f2ede4]/10 py-3' : '',
+        mobileMenuOpen() ? 'bg-transparent text-[#f2ede4] py-5 border-b border-transparent' : ''
       ]"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between transition-all duration-300">
-        <!-- Logo / Dynamic Brand Identity Card -->
-        <div class="pointer-events-auto flex items-center gap-2 group">
-          <a 
-            href="#home" 
+      <!-- Hairline scroll progress track -->
+      @if (isScrolled() && !mobileMenuOpen()) {
+        <div
+          class="absolute bottom-0 left-0 h-[1px] bg-[#c87d4b] transition-[width] duration-150 ease-out pointer-events-none"
+          [style.width.%]="motionService.scrollProgress() * 100"
+          aria-hidden="true"
+        ></div>
+      }
+
+      <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-6">
+        <!-- Brand Identity: Editorial Wordmark (No Box) -->
+        <div class="flex items-center gap-3">
+          <a
+            href="#home"
             (click)="navigateTo('home', $event)"
-            class="flex items-center gap-3 backdrop-blur-md rounded-xl transition-all duration-300 cursor-pointer border"
-            [ngClass]="{
-              'bg-black/25 hover:bg-black/35 border-white/15 shadow-[0_4px_20px_rgba(0,0,0,0.3)] px-4 py-2.5 text-white': !isScrolled(),
-              'bg-neutral-900/5 hover:bg-neutral-900/10 border-neutral-900/15 shadow-sm px-3 py-1.5 text-neutral-900': isScrolled() && activeSectionIsLight(),
-              'bg-black/40 hover:bg-black/50 border-white/15 shadow-md px-3 py-1.5 text-white': isScrolled() && !activeSectionIsLight()
-            }"
+            class="group inline-flex items-baseline gap-2.5 sm:gap-3.5 py-1 transition-opacity duration-300 hover:opacity-80 cursor-pointer"
           >
-            <div class="flex flex-col text-left leading-tight">
-              <span 
-                class="font-bold tracking-widest uppercase transition-all duration-300"
-                [ngClass]="[
-                  isScrolled() ? 'text-xs' : 'text-xs sm:text-sm',
-                  !isScrolled() || !activeSectionIsLight() ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]' : 'text-neutral-900'
-                ]"
-              >
-                {{ siteContentService.content().brandName || 'Julieta Marateo' }}
-              </span>
-              <span 
-                class="font-light tracking-wider mt-0.5 transition-all duration-300"
-                [ngClass]="[
-                  isScrolled() ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-[11px]',
-                  !isScrolled() || !activeSectionIsLight() ? 'text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]' : 'text-neutral-600'
-                ]"
-              >
-                {{ siteContentService.content().brandTagline || 'Fotografía' }}
-              </span>
-            </div>
-            <div 
-              class="aperture-icon ml-1.5 transition-colors"
-              [ngClass]="!isScrolled() || !activeSectionIsLight() ? 'text-white/90 drop-shadow' : 'text-neutral-900'"
-            ></div>
+            <span class="font-display text-lg sm:text-[1.35rem] tracking-[0.04em] font-normal leading-none whitespace-nowrap">
+              {{ siteContentService.content().brandName || 'Julieta Marateo' }}
+            </span>
+            <span class="hidden xl:inline-block w-4 h-[1px] bg-current opacity-35 self-center"></span>
+            <span class="hidden xl:inline-block font-mono-meta opacity-70 text-[10px] whitespace-nowrap">
+              {{ siteContentService.content().brandTagline || 'Fotógrafa' }}
+            </span>
           </a>
 
-          <!-- Subtle Admin Edit Pencil Button (Desktop only: avoids cluttering mobile bar) -->
           @if (authService.isAdmin()) {
-            <button 
+            <button
               type="button"
               (click)="editHeader.emit()"
-              class="hidden md:flex p-2 backdrop-blur-md rounded-xl shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer border"
-              [ngClass]="activeSectionIsLight() && isScrolled() ? 'bg-neutral-900/10 hover:bg-amber-400 text-neutral-900 hover:text-black border-neutral-900/15' : 'bg-black/30 hover:bg-amber-400 text-white/80 hover:text-black border-white/15'"
+              class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-full border border-current/20 hover:bg-[#c87d4b] hover:text-[#0b0a09] hover:border-[#c87d4b] transition cursor-pointer"
               title="Editar Identidad de Marca y Menú de Navegación"
+              aria-label="Editar cabecera"
             >
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
               </svg>
             </button>
           }
         </div>
 
-        <!-- Desktop Navigation Bar (Intact for >= md) -->
-        <nav 
-          class="pointer-events-auto hidden md:flex items-center backdrop-blur-md rounded-xl transition-all duration-300 border"
-          [ngClass]="{
-            'bg-black/25 border-white/15 px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.3)]': !isScrolled(),
-            'bg-neutral-900/5 border-neutral-900/15 px-2.5 py-1 shadow-sm': isScrolled() && activeSectionIsLight(),
-            'bg-white/5 border-white/10 px-2.5 py-1 shadow-md': isScrolled() && !activeSectionIsLight()
-          }"
-        >
-          <!-- 1. Inicio -->
-          <a 
-            href="#home" 
-            (click)="navigateTo('home', $event)"
-            class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg"
-            [ngClass]="navLinkClass('home')"
-          >
-            {{ siteContentService.content().menuHome || 'Inicio' }}
-          </a>
+        <!-- Desktop Editorial Navigation (Clean, Unboxed, Hidden while Fullscreen Menu is open) -->
+        @if (!mobileMenuOpen()) {
+          <nav class="hidden lg:flex items-center gap-5 xl:gap-8" aria-label="Navegación principal">
+            @for (item of visibleNavItems(); track item.id) {
+              <a
+                [href]="'#' + item.id"
+                (click)="navigateTo(item.id, $event)"
+                class="editorial-link whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] py-1.5 transition-opacity duration-300 cursor-pointer"
+                [ngClass]="activeSectionId() === item.id ? 'opacity-100' : 'opacity-70 hover:opacity-100'"
+              >
+                <span class="font-mono text-[9px] opacity-50">{{ item.index }}</span>
+                <span>{{ item.label }}</span>
+                @if (item.isHiddenDraft) {
+                  <span class="px-1.5 py-0.5 text-[9px] font-mono bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
+                }
+              </a>
+            }
+          </nav>
+        }
 
-          <!-- 2. Portfolio -->
-          <a 
-            href="#portfolio" 
-            (click)="navigateTo('portfolio', $event)"
-            class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg"
-            [ngClass]="navLinkClass('portfolio')"
-          >
-            {{ siteContentService.content().menuPortfolio || 'Portfolio' }}
-          </a>
-
-          <!-- 3. Fotos Físicas (Venta Directa) -->
-          @if (isPhysicalStoreVisible()) {
-            <a 
-              href="#physical-store" 
-              (click)="navigateTo('physical-store', $event)"
-              class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg inline-flex items-center gap-1.5"
-              [ngClass]="navLinkClass('physical-store')"
-            >
-              <span>Fotos Físicas</span>
-              @if (physicalStoreService.config().isVisible === false) {
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-              }
-            </a>
-          }
-
-          <!-- 3. Sobre Mí -->
-          @if (isSectionVisible('isSobreMiVisible')) {
-            <a 
-              href="#about" 
-              (click)="navigateTo('about', $event)"
-              class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg inline-flex items-center gap-1.5"
-              [ngClass]="navLinkClass('about')"
-            >
-              <span>{{ siteContentService.content().menuAbout || 'Sobre mí' }}</span>
-              @if (siteContentService.content().isSobreMiVisible === false) {
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-              }
-            </a>
-          }
-
-          <!-- 4. FAQ -->
-          @if (isSectionVisible('isFaqVisible')) {
-            <a 
-              href="#faq" 
-              (click)="navigateTo('faq', $event)"
-              class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg inline-flex items-center gap-1.5"
-              [ngClass]="navLinkClass('faq')"
-            >
-              <span>FAQ</span>
-              @if (siteContentService.content().isFaqVisible === false) {
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-              }
-            </a>
-          }
-
-          <!-- 5. Contacto -->
-          @if (isSectionVisible('isContactoVisible')) {
-            <a 
-              href="#contact" 
-              (click)="navigateTo('contact', $event)"
-              class="px-3.5 py-1.5 text-xs font-medium transition tracking-wider uppercase hover:underline underline-offset-4 cursor-pointer rounded-lg inline-flex items-center gap-1.5"
-              [ngClass]="navLinkClass('contact')"
-            >
-              <span>{{ siteContentService.content().menuContact || 'Contacto' }}</span>
-              @if (siteContentService.content().isContactoVisible === false) {
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-              }
-            </a>
-          }
-
-          <!-- Subtle Admin Lock Button (Desktop) -->
-          <button 
+        <!-- Right Utility Cluster: Index Overlay Trigger + Subtle Admin Access -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Subtle Admin Lock (Desktop) -->
+          <button
             type="button"
             (click)="toggleLogin.emit()"
-            class="ml-1 p-1.5 transition rounded-md cursor-pointer"
-            [ngClass]="!isScrolled() || !activeSectionIsLight() ? 'text-white/70 hover:text-white hover:bg-white/10' : 'text-neutral-600 hover:text-black hover:bg-neutral-900/10'"
+            class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-full opacity-55 hover:opacity-100 transition cursor-pointer"
             [title]="authService.isAdmin() ? 'Panel Admin Activo' : 'Acceso Administrador'"
+            aria-label="Acceso Administrador"
           >
             @if (authService.isAdmin()) {
-              <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C9.243 2 7 4.243 7 7v3H6c-1.103 0-2 .897-2 2v8c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-8c0-1.103-.897-2-2-2h-1V7c0-2.757-2.243-5-5-5zm-3 7V7c0-1.654 1.346-3 3-3s3 1.346 3 3v2H9z" />
-              </svg>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
             } @else {
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             }
           </button>
-        </nav>
 
-        <!-- Mobile Menu Trigger (Right side on mobile: clean single trigger button) -->
-        <div class="pointer-events-auto md:hidden flex items-center">
-          <button 
+          <!-- Fullscreen Editorial Menu Trigger (Desktop Index + Mobile Primary Menu) -->
+          <button
             type="button"
             (click)="toggleMobileMenu($event)"
-            class="relative min-w-[48px] min-h-[48px] flex items-center justify-center backdrop-blur-md rounded-xl border shadow-md active:scale-95 transition-all duration-200 touch-target-48 cursor-pointer select-none"
-            [ngClass]="activeSectionIsLight() && isScrolled() ? 'bg-neutral-900/10 border-neutral-900/20 text-neutral-900' : 'bg-black/35 border-white/20 text-white'"
+            class="touch-target-48 relative inline-flex items-center gap-3 px-2 sm:px-3 py-2 cursor-pointer select-none group"
             [attr.aria-expanded]="mobileMenuOpen()"
             aria-controls="mobile-navigation-drawer"
             [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú' : 'Abrir menú de navegación'"
           >
-            <!-- Animated Hamburger / Close Morph -->
-            <div class="w-5 h-5 flex flex-col justify-center items-center relative">
-              <span 
-                class="w-5 h-0.5 rounded-full transition-all duration-300 transform bg-current"
-                [ngClass]="mobileMenuOpen() ? 'rotate-45 translate-y-[2px] bg-amber-400' : '-translate-y-1'"
+            <span class="font-mono-meta text-[10px] tracking-[0.2em] transition-opacity">
+              {{ mobileMenuOpen() ? 'Cerrar' : 'Menú' }}
+            </span>
+            <span class="w-6 h-4 flex flex-col justify-center items-end gap-[5px] relative">
+              <span
+                class="h-[1.5px] bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                [ngClass]="mobileMenuOpen() ? 'w-6 rotate-45 translate-y-[3.25px]' : 'w-6 group-hover:w-5'"
               ></span>
-              <span 
-                class="w-5 h-0.5 rounded-full transition-all duration-200 transform bg-current"
-                [ngClass]="mobileMenuOpen() ? 'opacity-0' : 'opacity-100'"
+              <span
+                class="h-[1.5px] bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                [ngClass]="mobileMenuOpen() ? 'w-6 -rotate-45 -translate-y-[3.25px]' : 'w-4 group-hover:w-6'"
               ></span>
-              <span 
-                class="w-5 h-0.5 rounded-full transition-all duration-300 transform bg-current"
-                [ngClass]="mobileMenuOpen() ? '-rotate-45 -translate-y-[6px] bg-amber-400' : 'translate-y-1'"
-              ></span>
-            </div>
+            </span>
 
-            <!-- Admin Active Pulse Dot on Mobile Button -->
             @if (authService.isAdmin() && !mobileMenuOpen()) {
-              <span class="absolute top-1.5 right-1.5 flex h-2 w-2">
+              <span class="lg:hidden absolute top-1.5 right-1 flex h-2 w-2">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
@@ -225,387 +149,161 @@ import { isLightColor } from '../../utils/color-contrast.util';
       </div>
     </header>
 
-    <!-- Mobile Backdrop Overlay -->
-    <div 
-      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9990] md:hidden transition-opacity duration-300 pointer-events-auto"
-      [ngClass]="mobileMenuOpen() ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-      (click)="closeMobileMenu()"
-      aria-hidden="true"
-    ></div>
-
-    <!-- Mobile Slide-over Drawer -->
+    <!-- FULLSCREEN EDITORIAL CURTAIN MENU OVERLAY -->
     <aside
       id="mobile-navigation-drawer"
       role="dialog"
       aria-modal="true"
-      aria-label="Menú de navegación principal"
-      class="fixed top-0 right-0 bottom-0 w-[86vw] max-w-sm bg-neutral-950/98 backdrop-blur-2xl border-l border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-[9995] md:hidden pointer-events-auto flex flex-col transition-transform duration-300 ease-in-out select-none"
-      [ngClass]="mobileMenuOpen() ? 'translate-x-0' : 'translate-x-full pointer-events-none'"
+      aria-label="Menú editorial de navegación"
+      class="fixed inset-0 z-[95] bg-[#0b0a09] text-[#f2ede4] flex flex-col transition-all duration-700 ease-[cubic-bezier(0.77,0,0.175,1)]"
+      [ngClass]="mobileMenuOpen() ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'"
+      [style.clipPath]="mobileMenuOpen() ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)'"
     >
-      <!-- Top Drawer Header -->
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-neutral-900/40">
-        <div class="flex items-center gap-2.5">
-          <div class="flex flex-col text-left leading-tight">
-            <span class="font-bold tracking-widest uppercase text-xs text-white">
-              {{ siteContentService.content().brandName || 'Julieta Marateo' }}
-            </span>
-            <span class="font-light tracking-wider text-[9px] text-white/70">
-              {{ siteContentService.content().brandTagline || 'Fotografía' }}
-            </span>
-          </div>
-          <div class="aperture-icon text-amber-400 ml-1"></div>
-        </div>
-        <button
-          type="button"
-          (click)="closeMobileMenu()"
-          class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-neutral-300 hover:text-white transition cursor-pointer"
-          aria-label="Cerrar menú"
-        >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Drawer Scrollable Content -->
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-        <!-- 1. Enlaces de Navegación -->
-        <section aria-label="Navegación del sitio">
-          <span class="text-[10px] font-bold tracking-widest uppercase text-neutral-400 mb-2 px-2 block">
-            Navegación
-          </span>
-          <div class="space-y-1">
-            <!-- Inicio -->
-            <a 
-              href="#home" 
-              (click)="navigateTo('home', $event)"
-              class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-              [ngClass]="activeSectionId() === 'home' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-            >
-              <div class="flex items-center gap-3">
-                <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-                <span>{{ siteContentService.content().menuHome || 'Inicio' }}</span>
-              </div>
-              <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'home' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-            </a>
-
-            <!-- Portfolio -->
-            <a 
-              href="#portfolio" 
-              (click)="navigateTo('portfolio', $event)"
-              class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-              [ngClass]="activeSectionId() === 'portfolio' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-            >
-              <div class="flex items-center gap-3">
-                <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>{{ siteContentService.content().menuPortfolio || 'Portfolio' }}</span>
-              </div>
-              <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'portfolio' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-            </a>
-
-            <!-- Fotos Físicas -->
-            @if (isPhysicalStoreVisible()) {
-              <a 
-                href="#physical-store" 
-                (click)="navigateTo('physical-store', $event)"
-                class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-                [ngClass]="activeSectionId() === 'physical-store' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-              >
-                <div class="flex items-center gap-3">
-                  <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span>Fotos Físicas</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  @if (physicalStoreService.config().isVisible === false) {
-                    <span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-                  }
-                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'physical-store' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-                </div>
-              </a>
-            }
-
-            <!-- Sobre Mí -->
-            @if (isSectionVisible('isSobreMiVisible')) {
-              <a 
-                href="#about" 
-                (click)="navigateTo('about', $event)"
-                class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-                [ngClass]="activeSectionId() === 'about' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-              >
-                <div class="flex items-center gap-3">
-                  <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  <span>{{ siteContentService.content().menuAbout || 'Sobre mí' }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  @if (siteContentService.content().isSobreMiVisible === false) {
-                    <span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-                  }
-                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'about' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-                </div>
-              </a>
-            }
-
-            <!-- FAQ -->
-            @if (isSectionVisible('isFaqVisible')) {
-              <a 
-                href="#faq" 
-                (click)="navigateTo('faq', $event)"
-                class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-                [ngClass]="activeSectionId() === 'faq' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-              >
-                <div class="flex items-center gap-3">
-                  <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>FAQ</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  @if (siteContentService.content().isFaqVisible === false) {
-                    <span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-                  }
-                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'faq' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-                </div>
-              </a>
-            }
-
-            <!-- Contacto -->
-            @if (isSectionVisible('isContactoVisible')) {
-              <a 
-                href="#contact" 
-                (click)="navigateTo('contact', $event)"
-                class="min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold tracking-wider uppercase transition touch-target-48 cursor-pointer"
-                [ngClass]="activeSectionId() === 'contact' ? 'bg-white/15 text-white border border-white/15 shadow-sm' : 'text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10'"
-              >
-                <div class="flex items-center gap-3">
-                  <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <span>{{ siteContentService.content().menuContact || 'Contacto' }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  @if (siteContentService.content().isContactoVisible === false) {
-                    <span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Oculto</span>
-                  }
-                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="activeSectionId() === 'contact' ? 'bg-amber-400' : 'bg-neutral-600'"></span>
-                </div>
-              </a>
-            }
-          </div>
-        </section>
-
-        <!-- 2. Herramientas CMS (Solo Administrador) -->
-        @if (authService.isAdmin()) {
-          <section aria-label="Herramientas de edición CMS" class="pt-3 border-t border-white/10">
-            <div class="flex items-center justify-between px-2 mb-3">
-              <span class="text-[10px] font-bold tracking-widest uppercase text-amber-400 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Herramientas CMS
-              </span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono border border-emerald-500/30">
-                Admin
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <!-- Subir Foto -->
-              <button 
-                type="button"
-                (click)="openUploadPhoto.emit(); closeMobileMenu()"
-                class="min-h-[48px] px-3 py-2.5 bg-white text-black font-semibold rounded-xl flex items-center gap-2 text-xs hover:bg-neutral-100 active:scale-[0.98] transition cursor-pointer shadow-md col-span-2 justify-center"
-              >
-                <svg class="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>Subir Foto</span>
-              </button>
-
-              <!-- Mensajes -->
-              <button 
-                type="button"
-                (click)="openInbox.emit(); closeMobileMenu()"
-                class="min-h-[44px] px-3 py-2 bg-neutral-900 border border-white/15 hover:bg-neutral-800 text-neutral-200 rounded-xl flex items-center gap-2 text-xs font-medium active:scale-[0.98] transition cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <span>Mensajes</span>
-              </button>
-
-              <!-- Tipografías -->
-              <button 
-                type="button"
-                (click)="openTypographyModal.emit(); closeMobileMenu()"
-                class="min-h-[44px] px-3 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold rounded-xl flex items-center gap-2 text-xs active:scale-[0.98] transition cursor-pointer shadow-sm"
-              >
-                <svg class="w-3.5 h-3.5 text-neutral-950" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16m-7 6h7" />
-                </svg>
-                <span>Tipografías</span>
-              </button>
-
-              <!-- Editar Identidad / Cabecera -->
-              <button 
-                type="button"
-                (click)="editHeader.emit(); closeMobileMenu()"
-                class="min-h-[44px] px-3 py-2 bg-neutral-900 border border-white/15 hover:bg-neutral-800 text-neutral-200 rounded-xl flex items-center gap-2 text-xs font-medium active:scale-[0.98] transition cursor-pointer col-span-2"
-              >
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-                <span>Editar Identidad & Menú</span>
-              </button>
-            </div>
-
-            <!-- Toggles Visibilidad de Secciones -->
-            <div class="mt-3 bg-neutral-900/70 border border-white/10 rounded-xl p-3">
-              <button 
-                type="button"
-                (click)="showDrawerSections.set(!showDrawerSections())"
-                class="w-full flex items-center justify-between text-xs font-medium text-neutral-300 cursor-pointer"
-              >
-                <div class="flex items-center gap-2">
-                  <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                  <span>Visibilidad de Secciones</span>
-                </div>
-                <svg class="w-3 h-3 text-neutral-400 transition-transform duration-200" [class.rotate-180]="showDrawerSections()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              @if (showDrawerSections()) {
-                <div class="mt-3 pt-3 border-t border-white/10 space-y-2.5">
-                  <!-- Toggle Sobre Mí -->
-                  <div class="flex items-center justify-between text-xs">
-                    <div>
-                      <span class="text-neutral-200 block font-medium">Sobre Mí</span>
-                      <span class="text-[10px] text-neutral-400">{{ siteContentService.content().isSobreMiVisible !== false ? 'Pública' : 'Oculta' }}</span>
-                    </div>
-                    <button 
-                      type="button" 
-                      (click)="toggleSection('isSobreMiVisible', 'Sobre Mí')"
-                      class="w-10 h-5 rounded-full transition-colors relative p-0.5 cursor-pointer"
-                      [ngClass]="siteContentService.content().isSobreMiVisible !== false ? 'bg-emerald-500' : 'bg-neutral-700'"
-                      aria-label="Alternar visibilidad Sobre Mí"
-                    >
-                      <span 
-                        class="w-4 h-4 bg-white rounded-full block shadow transition-transform"
-                        [ngClass]="siteContentService.content().isSobreMiVisible !== false ? 'translate-x-5' : 'translate-x-0'"
-                      ></span>
-                    </button>
-                  </div>
-
-                  <!-- Toggle FAQ -->
-                  <div class="flex items-center justify-between text-xs">
-                    <div>
-                      <span class="text-neutral-200 block font-medium">FAQ</span>
-                      <span class="text-[10px] text-neutral-400">{{ siteContentService.content().isFaqVisible !== false ? 'Pública' : 'Oculta' }}</span>
-                    </div>
-                    <button 
-                      type="button" 
-                      (click)="toggleSection('isFaqVisible', 'FAQ')"
-                      class="w-10 h-5 rounded-full transition-colors relative p-0.5 cursor-pointer"
-                      [ngClass]="siteContentService.content().isFaqVisible !== false ? 'bg-emerald-500' : 'bg-neutral-700'"
-                      aria-label="Alternar visibilidad FAQ"
-                    >
-                      <span 
-                        class="w-4 h-4 bg-white rounded-full block shadow transition-transform"
-                        [ngClass]="siteContentService.content().isFaqVisible !== false ? 'translate-x-5' : 'translate-x-0'"
-                      ></span>
-                    </button>
-                  </div>
-
-                  <!-- Toggle Contacto -->
-                  <div class="flex items-center justify-between text-xs">
-                    <div>
-                      <span class="text-neutral-200 block font-medium">Contacto</span>
-                      <span class="text-[10px] text-neutral-400">{{ siteContentService.content().isContactoVisible !== false ? 'Pública' : 'Oculta' }}</span>
-                    </div>
-                    <button 
-                      type="button" 
-                      (click)="toggleSection('isContactoVisible', 'Contacto')"
-                      class="w-10 h-5 rounded-full transition-colors relative p-0.5 cursor-pointer"
-                      [ngClass]="siteContentService.content().isContactoVisible !== false ? 'bg-emerald-500' : 'bg-neutral-700'"
-                      aria-label="Alternar visibilidad Contacto"
-                    >
-                      <span 
-                        class="w-4 h-4 bg-white rounded-full block shadow transition-transform"
-                        [ngClass]="siteContentService.content().isContactoVisible !== false ? 'translate-x-5' : 'translate-x-0'"
-                      ></span>
-                    </button>
-                  </div>
-                </div>
-              }
-            </div>
-          </section>
-        } @else {
-          <!-- Acceso Administrador (Cuando es visitante) -->
-          <div class="pt-3 border-t border-white/10">
-            <button
-              type="button"
-              (click)="toggleLogin.emit(); closeMobileMenu()"
-              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10 transition cursor-pointer border border-white/5"
-            >
-              <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              <span>Acceso Administrador</span>
-            </button>
-          </div>
-        }
-      </div>
-
-      <!-- 3. Sección de Cuenta (Fija / Destacada al pie del Drawer) -->
-      <footer class="shrink-0 p-4 border-t border-white/10 bg-neutral-900/90 backdrop-blur-xl">
-        @if (authService.isAdmin()) {
-          <!-- User Profile info -->
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-400 font-bold text-xs shrink-0">
-                A
-              </div>
-              <div class="flex flex-col min-w-0">
-                <span class="text-xs font-semibold text-white truncate font-mono">
-                  {{ authService.currentUser()?.email }}
-                </span>
-                <span class="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  Administrador
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cerrar sesión Button (Destructive soft accent, min 44px, clearly visible without scroll) -->
-          <button 
-            type="button"
-            (click)="logout()"
-            class="w-full min-h-[44px] py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-bold tracking-wider uppercase bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 shadow-sm active:scale-[0.98] transition cursor-pointer"
-            title="Cerrar sesión de administrador"
-          >
-            <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span>Cerrar sesión</span>
-          </button>
-        } @else {
-          <div class="text-center py-1">
-            <p class="text-[11px] text-neutral-500 font-light tracking-wider">
-              {{ siteContentService.content().brandTagline || 'Fotografía' }} &bull; Julieta Marateo
+      <!-- Ambient top spacing under header -->
+      <div class="flex-1 overflow-y-auto pt-24 sm:pt-28 pb-10 px-6 sm:px-10 lg:px-16 max-w-[1480px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <!-- Left: Monumental Numbered Chapter Links -->
+        <div class="lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <p class="font-mono-meta text-[#c87d4b] mb-6 sm:mb-8">
+              Índice de Exposición · {{ visibleNavItems().length }} Capítulos
             </p>
+            <nav class="divide-y divide-[#f2ede4]/10 border-y border-[#f2ede4]/10" aria-label="Capítulos del portfolio">
+              @for (item of visibleNavItems(); track item.id; let i = $index) {
+                <a
+                  [href]="'#' + item.id"
+                  (click)="navigateTo(item.id, $event)"
+                  (mouseenter)="hoveredNavId.set(item.id)"
+                  (focus)="hoveredNavId.set(item.id)"
+                  class="group flex items-baseline justify-between gap-4 py-4 sm:py-5 min-h-[54px] transition-all duration-300 cursor-pointer"
+                >
+                  <div class="flex items-baseline gap-4 sm:gap-6 min-w-0">
+                    <span class="font-mono text-[11px] text-[#c87d4b]/80 group-hover:text-[#c87d4b] transition-colors shrink-0">
+                      {{ item.index }}
+                    </span>
+                    <span
+                      class="font-display text-3xl sm:text-5xl lg:text-[3.5rem] leading-[1.04] font-light tracking-[-0.02em] transition-all duration-500 group-hover:translate-x-3 group-hover:italic"
+                      [ngClass]="activeSectionId() === item.id ? 'text-[#f2ede4] italic' : 'text-[#f2ede4]/75 group-hover:text-[#f2ede4]'"
+                    >
+                      {{ item.label }}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="hidden sm:inline font-mono text-[10px] tracking-[0.14em] uppercase text-[#8f877b] group-hover:text-[#f2ede4]/75 transition-colors">
+                      {{ item.subtitle }}
+                    </span>
+                    <span class="text-lg opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all">↗</span>
+                  </div>
+                </a>
+              }
+            </nav>
           </div>
-        }
-      </footer>
+
+          <!-- Studio Contact & Admin Tools -->
+          <div class="mt-8 pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div class="space-y-1.5">
+              <p class="font-mono-meta text-[#8f877b]">Estudio</p>
+              <p class="text-sm text-[#f2ede4]/85">{{ siteContentService.content().contactLocation || 'Mar del Plata, Argentina.' }}</p>
+              <div class="flex flex-wrap items-center gap-5 pt-1 text-xs text-[#c7bfb3]">
+                <a [href]="'mailto:' + siteContentService.content().contactEmail" class="editorial-link hover:text-[#f2ede4]">
+                  {{ siteContentService.content().contactEmail || 'julietamarateo4@gmail.com' }}
+                </a>
+                @if (siteContentService.content().instagramHandle) {
+                  <a
+                    [href]="'https://instagram.com/' + cleanHandle(siteContentService.content().instagramHandle)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="editorial-link hover:text-[#f2ede4]"
+                  >
+                    {{ siteContentService.content().instagramHandle }} ↗
+                  </a>
+                }
+              </div>
+            </div>
+
+            <!-- Admin Access / Quick CMS Controls inside Menu -->
+            @if (authService.isAdmin()) {
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  (click)="openUploadPhoto.emit(); closeMobileMenu()"
+                  class="min-h-[44px] px-4 py-2 bg-[#f2ede4] text-[#0b0a09] text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#c87d4b] transition cursor-pointer"
+                >
+                  + Subir Foto
+                </button>
+                <button
+                  type="button"
+                  (click)="openTypographyModal.emit(); closeMobileMenu()"
+                  class="min-h-[44px] px-3.5 py-2 border border-[#f2ede4]/25 text-[11px] uppercase tracking-[0.14em] hover:border-[#c87d4b] hover:text-[#c87d4b] transition cursor-pointer"
+                >
+                  Tipografías
+                </button>
+                <button
+                  type="button"
+                  (click)="openInbox.emit(); closeMobileMenu()"
+                  class="min-h-[44px] px-3.5 py-2 border border-[#f2ede4]/25 text-[11px] uppercase tracking-[0.14em] hover:border-[#c87d4b] transition cursor-pointer"
+                >
+                  Mensajes
+                </button>
+                <button
+                  type="button"
+                  (click)="editHeader.emit(); closeMobileMenu()"
+                  class="min-h-[44px] px-3.5 py-2 border border-[#f2ede4]/25 text-[11px] uppercase tracking-[0.14em] hover:border-[#c87d4b] transition cursor-pointer"
+                >
+                  Editar Menú
+                </button>
+                <button
+                  type="button"
+                  (click)="logout()"
+                  class="min-h-[44px] px-3.5 py-2 border border-rose-500/40 text-rose-300 text-[11px] uppercase tracking-[0.14em] hover:bg-rose-500/15 transition cursor-pointer"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
+            } @else {
+              <button
+                type="button"
+                (click)="toggleLogin.emit(); closeMobileMenu()"
+                class="self-start sm:self-end min-h-[44px] font-mono-meta text-[#8f877b] hover:text-[#f2ede4] transition cursor-pointer"
+              >
+                Acceso Estudio →
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Right: Live Photographic Preview Frame (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-5 flex-col justify-between pl-6 border-l border-[#f2ede4]/10">
+          <div class="flex items-center justify-between font-mono-meta text-[#8f877b]">
+            <span>Vista Previa</span>
+            <span>{{ activePreviewItem().index }} / 0{{ visibleNavItems().length }}</span>
+          </div>
+
+          <div class="my-auto py-6">
+            <div class="relative w-full aspect-[4/5] max-h-[56vh] overflow-hidden bg-[#141210]">
+              <img
+                [src]="activePreviewItem().previewUrl"
+                [alt]="activePreviewItem().label"
+                class="w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] scale-[1.02]"
+              />
+              <div
+                class="absolute inset-0 pointer-events-none"
+                style="background: linear-gradient(to top, rgba(11,10,9,0.9) 0%, rgba(11,10,9,0.42) 38%, rgba(11,10,9,0) 70%);"
+              ></div>
+              <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between">
+                <div>
+                  <span class="font-mono-meta text-[#c87d4b] block mb-1">{{ activePreviewItem().subtitle }}</span>
+                  <span class="font-display text-2xl italic text-[#f2ede4]">{{ activePreviewItem().label }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.15em] uppercase text-[#8f877b]">
+            <span>38°00'S · 57°33'W</span>
+            <span>Mar del Plata · AR</span>
+          </div>
+        </div>
+      </div>
     </aside>
   `
 })
@@ -618,42 +316,108 @@ export class HeaderComponent implements OnDestroy {
 
   readonly siteContentService = inject(SiteContentService);
   readonly physicalStoreService = inject(PhysicalStoreService);
+  readonly albumService = inject(AlbumService);
   readonly authService = inject(AuthService);
   readonly toastService = inject(ToastService);
+  readonly motionService = inject(MotionService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
 
   readonly isScrolled = signal(false);
+  readonly headerHidden = signal(false);
   readonly mobileMenuOpen = signal(false);
   readonly activeSectionId = signal<string>('home');
   readonly showDrawerSections = signal(false);
+  readonly hoveredNavId = signal<string>('home');
 
+  private lastScrollY = 0;
   private lastTouchTime = 0;
+
+  readonly visibleNavItems = computed<EditorialNavItem[]>(() => {
+    const c = this.siteContentService.content();
+    const firstAlbumCover = this.albumService.albums()[0]?.coverImageUrl || c.heroBgUrl;
+    const firstPrint = this.physicalStoreService.photos()[0]?.imageUrl || c.storyBgUrl;
+
+    const all: EditorialNavItem[] = [
+      {
+        id: 'home',
+        index: '01',
+        label: c.menuHome || 'Inicio',
+        subtitle: 'La Mirada',
+        previewUrl: this.siteContentService.getImageUrl(c.heroBgUrl, 900),
+        visible: true
+      },
+      {
+        id: 'portfolio',
+        index: '02',
+        label: c.menuPortfolio || 'Portfolio',
+        subtitle: 'Series Curadas',
+        previewUrl: this.albumService.getImageUrl(firstAlbumCover, 900),
+        visible: true
+      },
+      {
+        id: 'physical-store',
+        index: '03',
+        label: 'Obras Físicas',
+        subtitle: 'Colección Fine Art',
+        previewUrl: this.physicalStoreService.getImageUrl(firstPrint, 900),
+        visible: this.isPhysicalStoreVisible(),
+        isHiddenDraft: this.physicalStoreService.config().isVisible === false
+      },
+      {
+        id: 'about',
+        index: '04',
+        label: c.menuAbout || 'Sobre mí',
+        subtitle: 'La Artista',
+        previewUrl: this.siteContentService.getImageUrl(c.aboutImageUrl || c.storyPortraitUrl, 900),
+        visible: this.isSectionVisible('isSobreMiVisible'),
+        isHiddenDraft: c.isSobreMiVisible === false
+      },
+      {
+        id: 'faq',
+        index: '05',
+        label: 'FAQ',
+        subtitle: 'Proceso & Sesiones',
+        previewUrl: this.siteContentService.getImageUrl(c.storyBgUrl, 900),
+        visible: this.isSectionVisible('isFaqVisible'),
+        isHiddenDraft: c.isFaqVisible === false
+      },
+      {
+        id: 'contact',
+        index: '06',
+        label: c.menuContact || 'Contacto',
+        subtitle: 'Comisiones',
+        previewUrl: this.siteContentService.getImageUrl(c.storyPortraitUrl, 900),
+        visible: this.isSectionVisible('isContactoVisible'),
+        isHiddenDraft: c.isContactoVisible === false
+      }
+    ];
+
+    return all
+      .filter(item => item.visible)
+      .map((item, idx) => ({ ...item, index: String(idx + 1).padStart(2, '0') }));
+  });
+
+  readonly activePreviewItem = computed(() => {
+    const items = this.visibleNavItems();
+    const hovered = this.hoveredNavId();
+    return items.find(i => i.id === hovered) || items[0];
+  });
 
   readonly activeSectionIsLight = computed(() => {
     const activeId = this.activeSectionId();
-    if (!this.isScrolled() || activeId === 'home' || activeId === 'story') {
+    if (!this.isScrolled() || activeId === 'home' || activeId === 'story' || activeId === 'physical-store' || activeId === 'contact') {
       return false;
     }
     const content = this.siteContentService.content();
-    if (activeId === 'physical-store') {
-      const bg = this.physicalStoreService.config().backgroundStyle;
-      if (bg && bg.type === 'color') {
-        return isLightColor(bg.value);
-      }
-      return false;
-    }
     if (activeId === 'portfolio') {
-      return isLightColor(content.portfolioBgColor || '#edf3f8');
+      return isLightColor(resolveEditorialBg(content.portfolioBgColor, '#f2ede4'));
     }
     if (activeId === 'about') {
-      return isLightColor(content.sobreMiBgColor || '#faf9f6');
+      return isLightColor(resolveEditorialBg(content.sobreMiBgColor, '#faf7f2'));
     }
     if (activeId === 'faq') {
-      return isLightColor(content.faqBgColor || '#faf9f6');
-    }
-    if (activeId === 'contact') {
-      return isLightColor(content.contactoBgColor || '#ffffff');
+      return isLightColor(resolveEditorialBg(content.faqBgColor, '#f2ede4'));
     }
     return false;
   });
@@ -671,7 +435,6 @@ export class HeaderComponent implements OnDestroy {
   toggleSection(key: 'isSobreMiVisible' | 'isFaqVisible' | 'isContactoVisible', label: string) {
     const current = this.siteContentService.content()[key] !== false;
     const next = !current;
-
     this.siteContentService.updateContent({ [key]: next }).subscribe({
       next: () => {
         if (next) {
@@ -693,53 +456,52 @@ export class HeaderComponent implements OnDestroy {
     this.closeMobileMenu();
   }
 
-  navLinkClass(sectionId: string): string {
-    const isActive = this.activeSectionId() === sectionId;
-    const isLight = this.activeSectionIsLight() && this.isScrolled();
-
-    if (isLight) {
-      return isActive
-        ? 'text-black font-bold bg-neutral-900/10'
-        : 'text-neutral-700 hover:text-black hover:bg-neutral-900/5';
-    } else {
-      return isActive
-        ? 'text-white font-bold bg-white/15 drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]'
-        : 'text-white/85 hover:text-white hover:bg-white/10 drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]';
-    }
+  cleanHandle(handle?: string): string {
+    return (handle || '').replace('@', '').trim();
   }
 
   private lockScroll() {
     if (isPlatformBrowser(this.platformId)) {
       document.body.style.overflow = 'hidden';
+      this.motionService.stop();
     }
   }
 
   private unlockScroll() {
     if (isPlatformBrowser(this.platformId)) {
       document.body.style.overflow = '';
+      this.motionService.start();
     }
   }
 
   @HostListener('window:scroll', [])
   onWindowScroll() {
-    if (isPlatformBrowser(this.platformId)) {
-      const scroll = window.scrollY || document.documentElement.scrollTop || 0;
-      this.isScrolled.set(scroll > 40);
+    if (!isPlatformBrowser(this.platformId)) return;
 
-      const sectionIds = ['home', 'portfolio', 'story', 'about', 'faq', 'contact'];
-      let active = 'home';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 140 && rect.bottom >= 140) {
-            active = id;
-            break;
-          }
+    const scroll = window.scrollY || document.documentElement.scrollTop || 0;
+    this.isScrolled.set(scroll > 56);
+
+    // Smart hide on fast downward scroll, instant reveal on upward scroll
+    if (scroll > 260 && scroll > this.lastScrollY + 12 && !this.mobileMenuOpen()) {
+      this.headerHidden.set(true);
+    } else if (scroll < this.lastScrollY - 6 || scroll <= 120) {
+      this.headerHidden.set(false);
+    }
+    this.lastScrollY = scroll;
+
+    const sectionIds = ['home', 'portfolio', 'story', 'physical-store', 'about', 'faq', 'contact'];
+    let active = 'home';
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 160 && rect.bottom >= 160) {
+          active = id;
+          break;
         }
       }
-      this.activeSectionId.set(active);
     }
+    this.activeSectionId.set(active);
   }
 
   @HostListener('window:keydown.escape')
@@ -763,6 +525,8 @@ export class HeaderComponent implements OnDestroy {
     const nextState = !this.mobileMenuOpen();
     this.mobileMenuOpen.set(nextState);
     if (nextState) {
+      this.headerHidden.set(false);
+      this.hoveredNavId.set(this.activeSectionId());
       this.lockScroll();
     } else {
       this.unlockScroll();
@@ -777,43 +541,19 @@ export class HeaderComponent implements OnDestroy {
   navigateTo(targetId: string, event?: Event) {
     if (event) {
       event.preventDefault();
-      event.stopPropagation();
-      if (event.type === 'touchstart') {
-        this.lastTouchTime = Date.now();
-      } else if (event.type === 'click') {
-        if (Date.now() - this.lastTouchTime < 400) {
-          return;
-        }
-      }
     }
-
     this.closeMobileMenu();
 
     if (isPlatformBrowser(this.platformId)) {
-      const cleanId = targetId.replace('#', '');
-      const element = document.getElementById(cleanId);
-      if (element) {
-        // In mobile (< 768px), header offset is 60px; in desktop, 96px if admin else 70px
-        const isMobile = window.innerWidth < 768;
-        const headerOffset = isMobile ? 65 : (this.authService.isAdmin() ? 96 : 70);
-        const elementPosition = element.getBoundingClientRect().top;
-        const currentScroll = window.scrollY || window.pageYOffset || 0;
-        const offsetPosition = elementPosition + currentScroll - headerOffset;
-
-        window.scrollTo({
-          top: cleanId === 'home' ? 0 : Math.max(0, offsetPosition),
-          behavior: 'smooth'
-        });
-
-        if (window.history.pushState) {
-          window.history.pushState(null, '', `#${cleanId}`);
-        } else {
-          window.location.hash = `#${cleanId}`;
-        }
-      } else {
-        this.router.navigate(['/'], { fragment: cleanId });
+      const el = document.getElementById(targetId);
+      if (el) {
+        this.motionService.scrollTo(el, 0);
+        this.activeSectionId.set(targetId);
+        return;
       }
     }
+
+    this.router.navigate(['/'], { fragment: targetId });
   }
 
   ngOnDestroy() {

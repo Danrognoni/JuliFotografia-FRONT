@@ -3,8 +3,24 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SiteContent } from '../models/site-content.model';
+import { optimizePhotographyUrl } from '../utils/color-contrast.util';
 
 const CACHE_KEY = 'site_content_cache';
+
+function getSafeStorage(): Storage | null {
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.localStorage !== 'undefined' &&
+      typeof window.localStorage.getItem === 'function'
+    ) {
+      return window.localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 const defaultSiteContent: SiteContent = {
   brandName: 'Julieta Marateo',
@@ -12,7 +28,7 @@ const defaultSiteContent: SiteContent = {
   heroTitle: 'Naturaleza sin filtro',
   heroSubtitle: 'Registros vívidos',
   heroButtonText: 'Explorar proyectos',
-  heroBgUrl: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788658367/site/ryibo8ddjsca8zpfdb59.jpg',
+  heroBgUrl: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788912387/site/hgfjbhijsam2hf78i3bb.jpg',
 
   menuHome: 'Inicio',
   menuPortfolio: 'Portfolio',
@@ -22,19 +38,19 @@ const defaultSiteContent: SiteContent = {
   vignettesKicker: 'Vignettes from the edge',
   vignettesTitle: 'A curated selection of recent expeditions and untold stories',
   vignettesLabel1: "Tokyo's Neon Pulse",
-  vignettesImage1: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=85',
-  vignettesImage2: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=85',
+  vignettesImage1: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788912387/site/hgfjbhijsam2hf78i3bb.jpg',
+  vignettesImage2: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788656197/site/lobtvkppkun6meckqaxn.jpg',
 
-  storyKickerLeft: 'Detrás del lente',
-  storyKickerRight: 'Detrás del lente',
+  storyKickerLeft: 'Detrás',
+  storyKickerRight: 'del lente',
   storyButtonText: 'Sobre mí',
   storyBgUrl: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788656197/site/lobtvkppkun6meckqaxn.jpg',
   storyPortraitUrl: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788656154/site/lvocwcaiykaddo0byyjj.jpg',
 
   aboutTitle: 'Julieta Marateo',
   aboutSubtitle: 'Técnica en fotografía',
-  aboutBio: 'Trabajo como fotógrafa independiente, y como tal, me encargo tanto del registro fotográfico, como de su postproducción. Soy una aficionada del arte, y me interesa variar en los recursos estéticos y técnicos que utilizo, aportándoles un dinamismo y una frescura diferente a cada uno de mis proyectos.',
-  aboutQuote: 'Todavía no estoy inspirada',
+  aboutBio: 'Trabajo como fotógrafa independiente y, como tal, me encargo por completo de la preproducción, el registro fotográfico y la postproducción del material.',
+  aboutQuote: 'Soy una aficionada al arte y me interesa explorar distintos recursos estéticos y técnicos, aportando dinamismo y una mirada diferente a cada uno de mis proyectos.',
   aboutImageUrl: 'https://res.cloudinary.com/xsfcv0a8/image/upload/v1788737011/site/ah992tuac0awzfyo7db5.jpg',
 
   contactTitle: '¡Contactate conmigo!',
@@ -45,18 +61,25 @@ const defaultSiteContent: SiteContent = {
   instagramHandle: '@julietamph_',
   whatsappNumber: '+54 2281 311917',
 
-  footerText: 'Journeys captured beyond the postcard view. All images shot on location worldwide.',
-  copyrightText: '© 2026 Julieta Marateo. All rights reserved.',
-  portfolioTitle: 'PORTFOLIO & EXPEDICIONES',
-  portfolioBgColor: '#edf3f8',
-  globalFont: 'Playfair Display',
-  sobreMiBgColor: '#faf9f6',
-  faqBgColor: '#faf9f6',
-  contactoBgColor: '#ffffff',
+  footerText: 'Registros fotográficos, dirección estética y ediciones físicas Fine Art desde Mar del Plata.',
+  copyrightText: '© 2026 Julieta Marateo. Todos los derechos reservados.',
+  portfolioTitle: 'Portfolio fotográfico',
+  portfolioBgColor: '#f2ede4',
+  globalFont: 'Cormorant Garamond',
+  sobreMiBgColor: '#faf7f2',
+  faqBgColor: '#f2ede4',
+  contactoBgColor: '#0b0a09',
   isFaqVisible: true,
   isSobreMiVisible: true,
-  isContactoVisible: true
+  isContactoVisible: true,
 };
+
+const CORE_PRELOADED_FONTS = new Set([
+  'Cormorant Garamond',
+  'Playfair Display',
+  'Plus Jakarta Sans',
+  'JetBrains Mono'
+]);
 
 @Injectable({
   providedIn: 'root'
@@ -71,15 +94,12 @@ export class SiteContentService {
     this.applyGlobalFont(this.content().globalFont);
   }
 
-  /**
-   * Carga inicial inmediata: Lee localStorage (Stale) o recurre a los defaults reales.
-   * Evita el parpadeo de contenido desactualizado (Flash of Stale Content) o pantallas vacías.
-   */
   private getInitialContent(): SiteContent {
     let result = defaultSiteContent;
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    const storage = getSafeStorage();
+    if (storage) {
       try {
-        const raw = localStorage.getItem(CACHE_KEY);
+        const raw = storage.getItem(CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           result = { ...defaultSiteContent, ...parsed };
@@ -91,17 +111,37 @@ export class SiteContentService {
     return result;
   }
 
+  private ensureFontLoaded(fontName: string): void {
+    if (typeof document === 'undefined' || CORE_PRELOADED_FONTS.has(fontName)) return;
+    const id = `gf-dynamic-${fontName.toLowerCase().replace(/\s+/g, '-')}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontName).replace(/%20/g, '+')}:ital,wght@0,400;0,600;0,700;1,400&display=swap`;
+    document.head.appendChild(link);
+  }
+
   /**
-   * Aplica dinámicamente la tipografía seleccionada a las variables CSS globales y al body
+   * Applies editorial display typography. Upgrades legacy all-caps 'Cinzel'
+   * default to high-contrast editorial 'Cormorant Garamond' unless explicitly changed via modal.
    */
-  applyGlobalFont(fontName?: string): void {
+  applyGlobalFont(fontName?: string, forceExplicit = false): void {
     if (typeof document === 'undefined') return;
-    const font = fontName || this.content().globalFont || 'Playfair Display';
+    let font = fontName || this.content().globalFont || 'Cormorant Garamond';
+    if (!forceExplicit && font === 'Cinzel') {
+      font = 'Cormorant Garamond';
+    }
+
+    this.ensureFontLoaded(font);
+
     const serifFonts = [
       'Playfair Display', 'Cinzel', 'Cormorant Garamond', 'Lora', 'Bodoni Moda',
-      'DM Serif Display', 'Prata', 'Abril Fatface', 'Cinzel Decorative'
+      'DM Serif Display', 'Prata', 'Abril Fatface', 'Cinzel Decorative', 'Italiana'
     ];
-    const fallback = serifFonts.includes(font) ? 'Georgia, serif' : 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+    const fallback = serifFonts.includes(font)
+      ? "'Playfair Display', Georgia, serif"
+      : "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
     const fullFamily = `'${font}', ${fallback}`;
 
     document.documentElement.style.setProperty('--font-heading', fullFamily);
@@ -110,10 +150,6 @@ export class SiteContentService {
     document.documentElement.style.setProperty('--font-editorial', fullFamily);
   }
 
-  /**
-   * Revalidación en segundo plano (Stale-While-Revalidate):
-   * Solicita el contenido fresco al backend sin bloquear la interfaz de usuario.
-   */
   loadContent(): Observable<SiteContent> {
     return this.http.get<SiteContent>(`${environment.apiUrl}/site-content`).pipe(
       tap(data => {
@@ -126,7 +162,6 @@ export class SiteContentService {
         this.loading.set(false);
       }),
       catchError(err => {
-        // En cold-start o fallo de red, se mantiene el contenido en caché silenciosamente sin alertar invasivamente
         console.warn('[SiteContentService] Servidor en espera o demorado (cold start). Usando contenido local persistido.', err);
         this.loading.set(false);
         this.applyGlobalFont(this.content().globalFont);
@@ -142,7 +177,7 @@ export class SiteContentService {
         const merged = { ...defaultSiteContent, ...saved };
         this.content.set(merged);
         this.saveToCache(merged);
-        this.applyGlobalFont(merged.globalFont);
+        this.applyGlobalFont(merged.globalFont, !!dto.globalFont);
       })
     );
   }
@@ -165,21 +200,21 @@ export class SiteContentService {
   }
 
   private saveToCache(content: SiteContent): void {
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    const storage = getSafeStorage();
+    if (storage) {
       try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(content));
+        storage.setItem(CACHE_KEY, JSON.stringify(content));
       } catch (e) {
         console.warn('[SiteContentService] Error guardando en localStorage:', e);
       }
     }
   }
 
-  getImageUrl(url?: string): string {
+  getImageUrl(url?: string, width?: number): string {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
+      return optimizePhotographyUrl(url, width);
     }
     return `${environment.uploadsUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 }
-

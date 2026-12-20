@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of, forkJoin } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Album, AlbumPhoto } from '../models/album.model';
+import { optimizePhotographyUrl } from '../utils/color-contrast.util';
 
 const ALBUMS_CACHE_KEY = 'portfolio_albums_cache';
 const ALBUMS_LAYOUT_KEY = 'portfolio_albums_layout';
@@ -15,8 +16,8 @@ const defaultAlbums: Album[] = [
     "subtitle": "Paisajes Argentinos",
     "category": "Paisajismo",
     "description": "Registros de distintos viajes por  nuestro país.",
-    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788661076/albums/rhb2hcx7mjafdszdo60r.jpg",
-    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788661076/albums/rhb2hcx7mjafdszdo60r.jpg",
+    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1789430075/albums/puups1bahn2mv50xtdht.jpg",
+    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1789430075/albums/puups1bahn2mv50xtdht.jpg",
     "displayOrder": 0,
     "order": 0,
     "xPos": 4.33,
@@ -162,8 +163,8 @@ const defaultAlbums: Album[] = [
     "subtitle": "Fachadas e interiores",
     "category": "Arquitectura",
     "description": "Arquitectura: fachadas e interiores",
-    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788666221/albums/nhwvrnfm0j12rlmcylzr.jpg",
-    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788666221/albums/nhwvrnfm0j12rlmcylzr.jpg",
+    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1790034336/albums/qszovfywnopu2rbzmmdb.jpg",
+    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1790034336/albums/qszovfywnopu2rbzmmdb.jpg",
     "displayOrder": 0,
     "order": 0,
     "xPos": 3.49,
@@ -414,8 +415,8 @@ const defaultAlbums: Album[] = [
     "subtitle": "Moda editorial",
     "category": "Moda",
     "description": "Leo y Eze",
-    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788666566/albums/nf0uertygqd5pgybn5dv.jpg",
-    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1788666566/albums/nf0uertygqd5pgybn5dv.jpg",
+    "coverImage": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1789654617/albums/rwnffp6a7ko4nv7vdzgh.jpg",
+    "coverImageUrl": "https://res.cloudinary.com/xsfcv0a8/image/upload/v1789654617/albums/rwnffp6a7ko4nv7vdzgh.jpg",
     "displayOrder": 0,
     "order": 0,
     "xPos": 67.81,
@@ -526,7 +527,7 @@ export class AlbumService {
 
   private getInitialAlbums(): Album[] {
     let list = defaultAlbums;
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' && typeof window.localStorage.getItem === 'function') {
       try {
         const cached = localStorage.getItem(ALBUMS_CACHE_KEY);
         if (cached) {
@@ -560,7 +561,7 @@ export class AlbumService {
       tap(list => {
         let mergedList = (list && list.length > 0) ? list : this.albums();
         try {
-          if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+          if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' && typeof window.localStorage.getItem === 'function') {
             const savedRaw = localStorage.getItem(ALBUMS_LAYOUT_KEY);
             if (savedRaw) {
               const savedLayout = JSON.parse(savedRaw);
@@ -791,7 +792,7 @@ export class AlbumService {
 
   updateAlbumsLayout(layout: { id: string; xPos?: number; yPos?: number; width?: number; height?: number; rotation?: number; zIndex?: number }[]): Observable<any> {
     try {
-      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' && typeof window.localStorage.getItem === 'function') {
         localStorage.setItem(ALBUMS_LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {
@@ -861,7 +862,7 @@ export class AlbumService {
   }
 
   private saveAlbumsToCache(albums: Album[]): void {
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' && typeof window.localStorage.getItem === 'function') {
       try {
         localStorage.setItem(ALBUMS_CACHE_KEY, JSON.stringify(albums));
       } catch (e) {
@@ -870,9 +871,12 @@ export class AlbumService {
     }
   }
 
-  getImageUrl(url?: string): string {
-    if (!url) return 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=85';
-    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+  getImageUrl(url?: string, width?: number): string {
+    if (!url) return 'https://res.cloudinary.com/xsfcv0a8/image/upload/f_auto,q_auto:good,w_1200/v1789430075/albums/puups1bahn2mv50xtdht.jpg';
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return optimizePhotographyUrl(url, width);
+    }
+    if (url.startsWith('data:')) {
       return url;
     }
     const cleanUrl = url.startsWith('/') ? url : '/' + url;

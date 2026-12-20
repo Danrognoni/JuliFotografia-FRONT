@@ -4,6 +4,21 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthRequest, AuthResponse } from '../models/auth.model';
 
+function getSafeStorage(): Storage | null {
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.localStorage !== 'undefined' &&
+      typeof window.localStorage.getItem === 'function'
+    ) {
+      return window.localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -40,12 +55,13 @@ export class AuthService {
   }
 
   private getInitialToken(): string | null {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(this.tokenKey);
+    const storage = getSafeStorage();
+    if (storage) {
+      const stored = storage.getItem(this.tokenKey);
       if (stored) {
         if (this.isTokenExpired(stored)) {
-          localStorage.removeItem(this.tokenKey);
-          localStorage.removeItem(this.userKey);
+          storage.removeItem(this.tokenKey);
+          storage.removeItem(this.userKey);
           return null;
         }
         return stored;
@@ -55,8 +71,9 @@ export class AuthService {
   }
 
   private getInitialUser(): AuthResponse | null {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(this.userKey);
+    const storage = getSafeStorage();
+    if (storage) {
+      const stored = storage.getItem(this.userKey);
       if (stored) {
         try {
           return JSON.parse(stored);
@@ -74,9 +91,10 @@ export class AuthService {
         if (res && res.token) {
           this.token.set(res.token);
           this.currentUser.set(res);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(this.tokenKey, res.token);
-            localStorage.setItem(this.userKey, JSON.stringify(res));
+          const storage = getSafeStorage();
+          if (storage) {
+            storage.setItem(this.tokenKey, res.token);
+            storage.setItem(this.userKey, JSON.stringify(res));
           }
         }
       })
@@ -86,9 +104,10 @@ export class AuthService {
   logout(): void {
     this.token.set(null);
     this.currentUser.set(null);
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(this.tokenKey);
-      localStorage.removeItem(this.userKey);
+    const storage = getSafeStorage();
+    if (storage) {
+      storage.removeItem(this.tokenKey);
+      storage.removeItem(this.userKey);
     }
   }
 

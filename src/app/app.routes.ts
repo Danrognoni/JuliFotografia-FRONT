@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
-import { AlbumDetailComponent } from './pages/album-detail/album-detail.component';
 
 export const routes: Routes = [
   {
@@ -9,11 +8,13 @@ export const routes: Routes = [
   },
   {
     path: 'album/:id',
-    component: AlbumDetailComponent
+    loadComponent: () =>
+      import('./pages/album-detail/album-detail.component').then(m => m.AlbumDetailComponent)
   },
   {
     path: 'portfolio/:id',
-    component: AlbumDetailComponent
+    loadComponent: () =>
+      import('./pages/album-detail/album-detail.component').then(m => m.AlbumDetailComponent)
   },
   {
     path: 'admin',
@@ -25,6 +26,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: ''
+    loadComponent: () =>
+      import('./pages/not-found/not-found.component').then(m => m.NotFoundComponent)
   }
 ];

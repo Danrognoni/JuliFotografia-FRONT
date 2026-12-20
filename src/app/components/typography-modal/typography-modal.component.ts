@@ -357,8 +357,16 @@ export class TypographyModalComponent implements OnInit {
   ];
 
   ngOnInit() {
-    const current = this.siteContentService.content().globalFont || 'Playfair Display';
+    const current = this.siteContentService.content().globalFont || 'Cormorant Garamond';
     this.activeFont.set(current);
+    // Load preview fonts on-demand only when the admin opens the Typography catalog
+    if (typeof document !== 'undefined' && !document.getElementById('gf-catalog-preview')) {
+      const link = document.createElement('link');
+      link.id = 'gf-catalog-preview';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=DM+Serif+Display&family=Inter:wght@400;600&family=Italiana&family=Lora:wght@400;600&family=Manrope:wght@400;600&family=Montserrat:wght@400;600&family=Outfit:wght@400;600&family=Prata&family=Space+Grotesk:wght@400;600&family=Syne:wght@500;700&display=swap';
+      document.head.appendChild(link);
+    }
   }
 
   filteredFonts(): TypographyOption[] {
@@ -370,7 +378,7 @@ export class TypographyModalComponent implements OnInit {
   selectAndApplyFont(font: TypographyOption) {
     this.activeFont.set(font.name);
     // Aplicar inmediatamente en vivo al DOM
-    this.siteContentService.applyGlobalFont(font.name);
+    this.siteContentService.applyGlobalFont(font.name, true);
 
     // Persistir en el backend
     this.saving.set(true);

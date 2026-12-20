@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PhysicalPhotoItem, PhysicalStoreConfig } from '../models/physical-photo.model';
+import { optimizePhotographyUrl } from '../utils/color-contrast.util';
 
 export interface PreferenceResponse {
   id: string;
@@ -212,10 +213,10 @@ export class PhysicalStoreService {
     }).format(amount);
   }
 
-  getImageUrl(url?: string): string {
+  getImageUrl(url?: string, width?: number): string {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
+      return optimizePhotographyUrl(url, width);
     }
     return `${environment.uploadsUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   }

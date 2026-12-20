@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-export type RevealAnimationType = 'init' | 'fade-up' | 'scale' | 'fade';
+export type RevealAnimationType = 'init' | 'fade-up' | 'scale' | 'fade' | 'curtain';
 
 @Directive({
   selector: '[appScrollReveal]',
@@ -29,8 +29,8 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
 
   @Input() revealAnimation?: RevealAnimationType;
   @Input() revealDelay: number | null = null;
-  @Input() revealThreshold = 0.12;
-  @Input() revealRootMargin = '0px 0px -30px 0px';
+  @Input() revealThreshold = 0.08;
+  @Input() revealRootMargin = '0px 0px -24px 0px';
   @Input() revealOnce = true;
   @Input() revealDisabled = false;
 
@@ -44,9 +44,9 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
 
     const nativeEl = this.el.nativeElement as HTMLElement;
 
-    // Check if animation is disabled or user prefers reduced motion
-    const prefersReducedMotion = typeof window !== 'undefined' && 
-      typeof window.matchMedia === 'function' && 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (this.revealDisabled || prefersReducedMotion) {

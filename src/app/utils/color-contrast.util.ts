@@ -1,6 +1,6 @@
 /**
  * Utility functions for color parsing, WCAG 2.1 relative luminance,
- * and intelligent contrast calculations.
+ * editorial palette resolution, and intelligent contrast calculations.
  */
 
 export interface ContrastTheme {
@@ -23,6 +23,54 @@ export interface ContrastTheme {
 }
 
 /**
+ * Legacy template pastel/default hexes automatically upgraded into the
+ * curated Atelier Editorial palette while still honoring conscious custom choices.
+ */
+const LEGACY_TEMPLATE_HEXES = new Set([
+  '#dfe7fd',
+  '#c6b4ee',
+  '#edf3f8',
+  '#faf9f6',
+  '#faf6e8',
+  '#fbf8ee',
+  '#f5eedc',
+  '#e1f2f2',
+  '#e9f0f6',
+  '#edf2ec',
+  '#faeee7',
+  '#ffffff',
+  '#fff'
+]);
+
+export function resolveEditorialBg(rawHex: string | undefined | null, curatedDefault: string): string {
+  if (!rawHex) return curatedDefault;
+  const normalized = rawHex.trim().toLowerCase();
+  if (LEGACY_TEMPLATE_HEXES.has(normalized)) {
+    return curatedDefault;
+  }
+  return rawHex;
+}
+
+/**
+ * Optimizes Cloudinary delivery URLs with automatic modern format (AVIF/WebP),
+ * smart perceptual quality, and exact responsive width without modifying originals.
+ */
+export function optimizePhotographyUrl(url: string | undefined | null, width?: number): string {
+  if (!url) return '';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return url;
+  }
+  const [prefix, rest] = url.split('/image/upload/');
+  if (!rest) return url;
+  // Avoid double-injecting transformations
+  if (rest.startsWith('f_auto') || rest.startsWith('q_auto')) {
+    return url;
+  }
+  const transforms = width ? `f_auto,q_auto:good,w_${width},c_limit` : 'f_auto,q_auto:good';
+  return `${prefix}/image/upload/${transforms}/${rest}`;
+}
+
+/**
  * Parses a HEX string into [R, G, B] values in the 0..255 range.
  * Supports 3-digit (#fff), 4-digit (#ffff), 6-digit (#ffffff), and 8-digit (#ffffffff) hexes.
  */
@@ -39,7 +87,7 @@ export function hexToRgb(hex?: string): [number, number, number] {
   }
 
   if (clean.length !== 6) {
-    return [255, 255, 255]; // fallback safe default
+    return [255, 255, 255];
   }
 
   const num = parseInt(clean, 16);
@@ -54,9 +102,6 @@ export function hexToRgb(hex?: string): [number, number, number] {
 
 /**
  * Calculates WCAG 2.1 Relative Luminance (L) from a hex color string.
- * Formula: L = 0.2126 * R_lin + 0.7152 * G_lin + 0.0722 * B_lin
- * where C_lin = C_srgb <= 0.04045 ? C_srgb / 12.92 : ((C_srgb + 0.055) / 1.055)^2.4
- * Return value is in the range [0, 1], where 0 is pure black and 1 is pure white.
  */
 export function getRelativeLuminance(hex?: string): number {
   const [r, g, b] = hexToRgb(hex);
@@ -74,7 +119,6 @@ export function getRelativeLuminance(hex?: string): number {
 
 /**
  * Checks if a color is light using the WCAG relative luminance standard.
- * Default threshold is 0.45.
  */
 export function isLightColor(hex?: string, threshold = 0.45): boolean {
   if (!hex) return true;
@@ -82,10 +126,7 @@ export function isLightColor(hex?: string, threshold = 0.45): boolean {
 }
 
 /**
- * Returns comprehensive adaptive contrast tokens for text, cards, borders, and inputs
- * based on the background color luminance.
- * - If background is light: forces text to dark legible `#1a1a1a`
- * - If background is dark: forces text to light legible `#f5f5f5`
+ * Returns editorial adaptive contrast tokens based on background luminance.
  */
 export function getContrastTheme(hex?: string): ContrastTheme {
   const isLight = isLightColor(hex);
@@ -94,39 +135,39 @@ export function getContrastTheme(hex?: string): ContrastTheme {
     return {
       isLight: true,
       textPrimary: '#1a1a1a',
-      textSecondary: '#52525b',
-      textMuted: '#71717a',
-      borderColor: 'rgba(0, 0, 0, 0.1)',
+      textSecondary: '#47423c',
+      textMuted: '#6d665d',
+      borderColor: 'rgba(18, 16, 14, 0.13)',
       cardBg: 'rgba(255, 255, 255, 0.85)',
-      cardBorder: 'rgba(0, 0, 0, 0.08)',
+      cardBorder: 'rgba(18, 16, 14, 0.12)',
       cardText: '#1a1a1a',
-      inputBg: '#ffffff',
-      inputBorder: 'rgba(0, 0, 0, 0.18)',
+      inputBg: 'transparent',
+      inputBorder: 'rgba(18, 16, 14, 0.24)',
       inputText: '#1a1a1a',
-      badgeBg: 'rgba(0, 0, 0, 0.06)',
-      badgeText: '#27272a',
-      pillBg: 'rgba(0, 0, 0, 0.06)',
-      pillText: '#18181b',
-      pillHover: 'rgba(0, 0, 0, 0.12)'
+      badgeBg: 'rgba(18, 16, 14, 0.05)',
+      badgeText: '#26221e',
+      pillBg: 'rgba(18, 16, 14, 0.05)',
+      pillText: '#1a1a1a',
+      pillHover: 'rgba(18, 16, 14, 0.12)'
     };
   } else {
     return {
       isLight: false,
       textPrimary: '#f5f5f5',
-      textSecondary: '#d4d4d8',
-      textMuted: '#a1a1aa',
-      borderColor: 'rgba(255, 255, 255, 0.15)',
-      cardBg: 'rgba(24, 24, 27, 0.75)',
-      cardBorder: 'rgba(255, 255, 255, 0.12)',
+      textSecondary: '#c7bfb3',
+      textMuted: '#8f877b',
+      borderColor: 'rgba(242, 237, 228, 0.14)',
+      cardBg: 'rgba(24, 24, 27, 0.78)',
+      cardBorder: 'rgba(242, 237, 228, 0.12)',
       cardText: '#f5f5f5',
-      inputBg: 'rgba(39, 39, 42, 0.8)',
-      inputBorder: 'rgba(255, 255, 255, 0.2)',
+      inputBg: 'transparent',
+      inputBorder: 'rgba(242, 237, 228, 0.24)',
       inputText: '#f5f5f5',
-      badgeBg: 'rgba(255, 255, 255, 0.12)',
-      badgeText: '#f4f4f5',
-      pillBg: 'rgba(255, 255, 255, 0.12)',
-      pillText: '#fafafa',
-      pillHover: 'rgba(255, 255, 255, 0.22)'
+      badgeBg: 'rgba(242, 237, 228, 0.08)',
+      badgeText: '#f5f5f5',
+      pillBg: 'rgba(242, 237, 228, 0.08)',
+      pillText: '#f5f5f5',
+      pillHover: 'rgba(242, 237, 228, 0.16)'
     };
   }
 }

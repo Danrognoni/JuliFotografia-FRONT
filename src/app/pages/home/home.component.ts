@@ -52,16 +52,16 @@ import { PhysicalPhotoItem } from '../../models/physical-photo.model';
     TypographyModalComponent
   ],
   template: `
-    <div class="relative min-h-screen bg-[#faf9f6] text-neutral-900 overflow-x-hidden">
+    <div class="relative min-h-screen bg-[#0b0a09] text-[#f2ede4]">
       <!-- Admin Fixed Bar -->
-      <app-admin-bar 
+      <app-admin-bar
         (openInbox)="showInboxModal.set(true)"
         (openUploadPhoto)="openNewPhotoModal()"
         (openTypographyModal)="showTypographyModal.set(true)"
       />
 
-      <!-- Floating Header Navigation -->
-      <app-header 
+      <!-- Editorial Adaptive Navigation -->
+      <app-header
         (toggleLogin)="showLoginModal.set(true)"
         (editHeader)="openEditHeaderModal()"
         (openInbox)="showInboxModal.set(true)"
@@ -69,8 +69,8 @@ import { PhysicalPhotoItem } from '../../models/physical-photo.model';
         (openTypographyModal)="showTypographyModal.set(true)"
       />
 
-      <!-- Main Dennis Wanderlight Presentation Flow -->
-      <main>
+      <!-- Main Editorial Photography Exhibition Flow -->
+      <main id="main-content">
         <!-- 1. Hero Section -->
         <app-hero 
           (editHero)="openEditHeroModal()"
@@ -126,45 +126,59 @@ import { PhysicalPhotoItem } from '../../models/physical-photo.model';
       <!-- Global Toast Container -->
       <app-toast-container />
 
-      <!-- Modals -->
-      @if (showLoginModal()) {
-        <app-login-modal (close)="showLoginModal.set(false)" />
+      <!-- Deferred Modals (Only downloaded when opened, optimizing initial bundle) -->
+      @defer (when showLoginModal()) {
+        @if (showLoginModal()) {
+          <app-login-modal (close)="showLoginModal.set(false)" />
+        }
       }
 
-      @if (showEditTextModal()) {
-        <app-edit-text-modal 
-          [title]="activeEditTitle"
-          [fields]="activeEditFields"
-          (close)="showEditTextModal.set(false)"
-        />
+      @defer (when showEditTextModal()) {
+        @if (showEditTextModal()) {
+          <app-edit-text-modal
+            [title]="activeEditTitle"
+            [fields]="activeEditFields"
+            (close)="showEditTextModal.set(false)"
+          />
+        }
       }
 
-      @if (showPhotoModal()) {
-        <app-photo-modal 
-          [photoToEdit]="selectedPhotoToEdit"
-          (close)="showPhotoModal.set(false)"
-        />
+      @defer (when showPhotoModal()) {
+        @if (showPhotoModal()) {
+          <app-photo-modal
+            [photoToEdit]="selectedPhotoToEdit"
+            (close)="showPhotoModal.set(false)"
+          />
+        }
       }
 
-      @if (showInboxModal()) {
-        <app-inbox-modal (close)="showInboxModal.set(false)" />
+      @defer (when showInboxModal()) {
+        @if (showInboxModal()) {
+          <app-inbox-modal (close)="showInboxModal.set(false)" />
+        }
       }
 
-      @if (showTypographyModal()) {
-        <app-typography-modal (close)="showTypographyModal.set(false)" />
+      @defer (when showTypographyModal()) {
+        @if (showTypographyModal()) {
+          <app-typography-modal (close)="showTypographyModal.set(false)" />
+        }
       }
 
-      @if (showPhysicalPhotoModal()) {
-        <app-physical-photo-modal 
-          [photoToEdit]="selectedPhysicalPhotoToEdit"
-          (close)="showPhysicalPhotoModal.set(false)"
-        />
+      @defer (when showPhysicalPhotoModal()) {
+        @if (showPhysicalPhotoModal()) {
+          <app-physical-photo-modal
+            [photoToEdit]="selectedPhysicalPhotoToEdit"
+            (close)="showPhysicalPhotoModal.set(false)"
+          />
+        }
       }
 
-      @if (showPhysicalStoreConfigModal()) {
-        <app-physical-store-config-modal 
-          (close)="showPhysicalStoreConfigModal.set(false)"
-        />
+      @defer (when showPhysicalStoreConfigModal()) {
+        @if (showPhysicalStoreConfigModal()) {
+          <app-physical-store-config-modal
+            (close)="showPhysicalStoreConfigModal.set(false)"
+          />
+        }
       }
     </div>
   `

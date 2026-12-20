@@ -7,40 +7,38 @@ import { ToastService } from '../../services/toast.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+    <div
+      class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 pointer-events-none max-w-sm w-[calc(100vw-2.5rem)]"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       @for (toast of toastService.toasts(); track toast.id) {
-        <div 
-          class="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-lg shadow-2xl text-sm font-medium transition-all duration-300 transform translate-y-0"
+        <div
+          class="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.55)] text-xs sm:text-sm font-light border backdrop-blur-md animate-fadeIn"
           [ngClass]="{
-            'bg-neutral-900 text-white border border-neutral-700': toast.type === 'info',
-            'bg-emerald-800 text-white border border-emerald-600': toast.type === 'success',
-            'bg-rose-900 text-white border border-rose-700': toast.type === 'error'
+            'bg-[#141210]/95 text-[#f2ede4] border-[#f2ede4]/20': toast.type === 'info',
+            'bg-[#141210]/95 text-[#f2ede4] border-[#c87d4b]/60': toast.type === 'success',
+            'bg-[#1f1010]/95 text-rose-100 border-rose-500/50': toast.type === 'error'
           }"
         >
-          <div class="flex items-center gap-2">
-            @if (toast.type === 'success') {
-              <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
-            } @else if (toast.type === 'error') {
-              <svg class="w-4 h-4 text-rose-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            } @else {
-              <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            }
-            <span>{{ toast.message }}</span>
+          <div class="flex items-center gap-3 min-w-0">
+            <span
+              class="w-2 h-2 rounded-full shrink-0"
+              [ngClass]="{
+                'bg-[#c87d4b]': toast.type === 'success',
+                'bg-rose-400': toast.type === 'error',
+                'bg-[#f2ede4]/60': toast.type === 'info'
+              }"
+            ></span>
+            <span class="leading-snug">{{ toast.message }}</span>
           </div>
-          <button 
+          <button
+            type="button"
             (click)="toastService.dismiss(toast.id)"
-            class="text-neutral-400 hover:text-white transition p-1"
+            class="text-[#8f877b] hover:text-[#f2ede4] transition p-1.5 cursor-pointer shrink-0"
             aria-label="Cerrar notificación"
           >
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            ✕
           </button>
         </div>
       }
