@@ -1,6 +1,6 @@
 ---
 import type { SiteContent, PhysicalStoreConfig } from '../lib/types';
-import { isLightColor, optimizePhotographyUrl, resolveEditorialBg } from '../lib/color-contrast';
+import { isLightColor, resolveEditorialBg } from '../lib/color-contrast';
 
 interface Props {
   siteContent: SiteContent;
@@ -17,35 +17,30 @@ const contactBg = resolveEditorialBg(siteContent.contactoBgColor, '#0b0a09');
 interface NavItem {
   id: string;
   label: string;
-  preview: string;
   hiddenPublic?: boolean;
 }
 
 const rawItems: NavItem[] = [
-  { id: 'home', label: siteContent.menuHome || 'Inicio', preview: optimizePhotographyUrl(siteContent.heroBgUrl, 900) },
-  { id: 'portfolio', label: siteContent.menuPortfolio || 'Portfolio', preview: optimizePhotographyUrl(siteContent.heroBgUrl, 900) },
+  { id: 'home', label: siteContent.menuHome || 'Inicio' },
+  { id: 'portfolio', label: siteContent.menuPortfolio || 'Portfolio' },
   {
     id: 'physical-store',
     label: 'Obras Físicas',
-    preview: optimizePhotographyUrl(siteContent.storyBgUrl, 900),
     hiddenPublic: physicalConfig.isVisible === false,
   },
   {
     id: 'about',
     label: siteContent.menuAbout || 'Sobre mí',
-    preview: optimizePhotographyUrl(siteContent.aboutImageUrl, 900),
     hiddenPublic: siteContent.isSobreMiVisible === false,
   },
   {
     id: 'faq',
     label: 'FAQ',
-    preview: optimizePhotographyUrl(siteContent.storyPortraitUrl, 900),
     hiddenPublic: siteContent.isFaqVisible === false,
   },
   {
     id: 'contact',
     label: siteContent.menuContact || 'Contacto',
-    preview: optimizePhotographyUrl(siteContent.heroBgUrl, 900),
     hiddenPublic: siteContent.isContactoVisible === false,
   },
 ];
@@ -61,11 +56,11 @@ const lightSections = [
 <header
   id="site-header"
   data-light-sections={lightSections.join(',')}
-  class="fixed top-0 left-0 right-0 z-[100] transition-all duration-500 text-[#f2ede4]"
+  class="fixed top-0 left-0 right-0 z-[100] transition-colors duration-300 text-[#f2ede4]"
 >
-  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
+  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4 relative">
     <!-- Brand Wordmark -->
-    <a href="#home" data-scroll-link class="flex items-center gap-3.5 group min-h-[44px]">
+    <a href="#home" data-scroll-link class="flex items-center gap-3 min-h-[44px]">
       <span class="font-display text-xl sm:text-2xl tracking-[-0.015em] font-normal">
         {siteContent.brandName || 'Julieta Marateo'}
       </span>
@@ -75,29 +70,28 @@ const lightSections = [
       </span>
     </a>
 
-    <!-- Desktop Numbered Navigation -->
+    <!-- Desktop Clean Horizontal Navigation -->
     <nav id="desktop-nav" aria-label="Navegación principal" class="hidden lg:flex items-center gap-7">
-      {visibleItems.map((item, idx) => (
+      {visibleItems.map(item => (
         <a
           href={`#${item.id}`}
           data-scroll-link
           data-nav-section={item.id}
-          class="group inline-flex items-baseline gap-1.5 text-xs uppercase tracking-[0.16em] py-2 transition-opacity opacity-75 hover:opacity-100"
+          class="text-xs uppercase tracking-[0.16em] py-2 transition-opacity opacity-80 hover:opacity-100 editorial-link"
         >
-          <span class="font-mono text-[10px] text-[#c87d4b]">{String(idx + 1).padStart(2, '0')}</span>
-          <span class="editorial-link">{item.label}</span>
+          {item.label}
         </a>
       ))}
     </nav>
 
-    <!-- Right Controls: Admin Lock + Curtain Menu Toggle -->
-    <div class="flex items-center gap-3">
+    <!-- Right Controls: Subtle Admin Lock + Compact Mobile Menu Button -->
+    <div class="flex items-center gap-2">
       <button
         type="button"
         data-open-login
         aria-label="Acceso Estudio"
         title="Acceso Estudio"
-        class="hidden lg:inline-flex touch-target-48 relative text-current opacity-65 hover:opacity-100 transition cursor-pointer"
+        class="touch-target-48 relative text-current opacity-70 hover:opacity-100 transition cursor-pointer"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -105,168 +99,102 @@ const lightSections = [
         <span data-admin-dot class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-400"></span>
       </button>
 
+      <!-- Compact Hamburger Button (Mobile / Tablet only) -->
       <button
         id="menu-toggle-btn"
         type="button"
         aria-expanded="false"
-        aria-controls="fullscreen-menu"
-        class="inline-flex items-center gap-3 min-h-[44px] px-2 text-xs uppercase tracking-[0.18em] cursor-pointer"
+        aria-controls="compact-menu"
+        aria-label="Abrir menú"
+        class="lg:hidden touch-target-48 px-2 cursor-pointer"
       >
-        <span id="menu-toggle-label" class="font-mono-meta">Menú</span>
-        <span class="w-7 h-4 flex flex-col justify-center gap-1.5 relative">
-          <span id="menu-bar-1" class="block w-full h-[1.5px] bg-current transition-transform duration-300"></span>
-          <span id="menu-bar-2" class="block w-full h-[1.5px] bg-current transition-transform duration-300"></span>
+        <span class="w-6 h-4 flex flex-col justify-center gap-1.5 relative">
+          <span id="menu-bar-1" class="block w-full h-[1.5px] bg-current transition-transform duration-200"></span>
+          <span id="menu-bar-2" class="block w-full h-[1.5px] bg-current transition-transform duration-200"></span>
         </span>
       </button>
     </div>
-  </div>
 
-  <!-- Bottom Scroll Progress Hairline -->
-  <div class="w-full h-[1px] bg-current/10 relative overflow-hidden">
-    <div id="scroll-progress-bar" class="h-full bg-[#c87d4b] w-0 transition-[width] duration-75"></div>
-  </div>
-</header>
-
-<!-- Fullscreen Editorial Curtain Menu Overlay -->
-<div
-  id="fullscreen-menu"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Menú de navegación"
-  data-lenis-prevent
-  class="fixed inset-0 z-[95] bg-[#0b0a09] text-[#f2ede4] overflow-y-auto pointer-events-none"
-  style="clip-path: inset(0 0 100% 0); transition: clip-path 700ms cubic-bezier(0.77, 0, 0.175, 1);"
->
-  <div class="min-h-screen max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-    <!-- Left Monumental Links -->
-    <div class="lg:col-span-7 flex flex-col justify-between gap-10">
-      <div class="space-y-1 border-t border-[#f2ede4]/15">
-        {visibleItems.map((item, idx) => (
-          <a
-            href={`#${item.id}`}
-            data-menu-link
-            data-preview={item.preview}
-            class="group py-4 sm:py-5 border-b border-[#f2ede4]/15 flex items-baseline justify-between gap-4"
-          >
-            <div class="flex items-baseline gap-5">
-              <span class="font-mono text-xs text-[#c87d4b]">{String(idx + 1).padStart(2, '0')}</span>
-              <span class="font-display text-4xl sm:text-5xl lg:text-6xl font-light group-hover:italic group-hover:translate-x-3 transition-all duration-500">
-                {item.label}
-              </span>
-            </div>
-            <span class="text-xl opacity-45 group-hover:opacity-100 group-hover:text-[#c87d4b] transition">↗</span>
-          </a>
-        ))}
-      </div>
-
-      <!-- Studio Footer Inside Menu -->
-      <div class="flex flex-wrap items-center justify-between gap-6 pt-4 text-xs text-[#c7bfb3]">
-        <div class="space-y-1">
-          <p class="font-mono-meta text-[#c87d4b]">{siteContent.contactLocation || 'Mar del Plata, Argentina.'}</p>
-          <p>{siteContent.contactEmail || 'julietamarateo4@gmail.com'} · {siteContent.instagramHandle || '@julietamph_'}</p>
-        </div>
+    <!-- Compact Dropdown Menu (chiquito, limpio, como toda página) -->
+    <nav
+      id="compact-menu"
+      aria-label="Menú móvil"
+      class="hidden lg:hidden absolute right-5 sm:right-8 top-full mt-2 w-60 bg-[#141210]/95 backdrop-blur-md text-[#f2ede4] border border-[#f2ede4]/15 shadow-2xl py-2 z-[110]"
+    >
+      {visibleItems.map(item => (
+        <a
+          href={`#${item.id}`}
+          data-menu-link
+          class="flex items-center justify-between px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-[#f2ede4]/85 hover:text-[#c87d4b] hover:bg-[#f2ede4]/5 transition-colors"
+        >
+          <span>{item.label}</span>
+          <span class="text-[10px] opacity-45">→</span>
+        </a>
+      ))}
+      <div class="border-t border-[#f2ede4]/12 mt-1.5 pt-1.5 px-2">
         <button
           type="button"
           data-open-login
-          class="font-mono-meta border border-[#f2ede4]/25 hover:border-[#c87d4b] hover:text-[#c87d4b] px-4 py-2.5 transition cursor-pointer"
+          class="w-full text-left px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#c87d4b] hover:bg-[#f2ede4]/5 transition cursor-pointer"
         >
           Acceso Estudio →
         </button>
       </div>
-    </div>
-
-    <!-- Right Live Photographic Preview Plate (Desktop) -->
-    <div class="hidden lg:block lg:col-span-5">
-      <div class="max-w-md ml-auto space-y-4">
-        <div class="aspect-[4/5] w-full overflow-hidden bg-[#141210] border border-[#f2ede4]/12">
-          <img
-            id="menu-preview-img"
-            src={visibleItems[0]?.preview}
-            alt="Vista previa de sección"
-            loading="lazy"
-            class="w-full h-full object-cover transition-opacity duration-500"
-          />
-        </div>
-        <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase text-[#8f877b]">
-          <span>38°00'S · 57°33'W</span>
-          <span>Mar del Plata · AR</span>
-        </div>
-      </div>
-    </div>
+    </nav>
   </div>
-</div>
+
+  <!-- Bottom Scroll Progress Hairline -->
+  <div class="w-full h-[1px] bg-current/10 relative overflow-hidden">
+    <div id="scroll-progress-bar" class="h-full bg-[#c87d4b] w-0"></div>
+  </div>
+</header>
 
 <script>
-  import { scrollToTarget, startSmoothScroll, stopSmoothScroll } from '../lib/motion';
-
   const header = document.getElementById('site-header');
   const toggleBtn = document.getElementById('menu-toggle-btn');
-  const toggleLabel = document.getElementById('menu-toggle-label');
   const bar1 = document.getElementById('menu-bar-1');
   const bar2 = document.getElementById('menu-bar-2');
-  const menu = document.getElementById('fullscreen-menu');
-  const desktopNav = document.getElementById('desktop-nav');
-  const previewImg = document.getElementById('menu-preview-img') as HTMLImageElement | null;
+  const menu = document.getElementById('compact-menu');
 
   let menuOpen = false;
   const lightSections = new Set((header?.dataset.lightSections || '').split(',').filter(Boolean));
 
   const setMenuState = (open: boolean) => {
     menuOpen = open;
-    if (!menu || !toggleBtn || !toggleLabel || !bar1 || !bar2) return;
+    if (!menu || !toggleBtn || !bar1 || !bar2) return;
     toggleBtn.setAttribute('aria-expanded', String(open));
-    toggleLabel.textContent = open ? 'Cerrar' : 'Menú';
-    menu.style.clipPath = open ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)';
-    menu.style.pointerEvents = open ? 'auto' : 'none';
+    menu.classList.toggle('hidden', !open);
     bar1.style.transform = open ? 'translateY(3.75px) rotate(45deg)' : '';
     bar2.style.transform = open ? 'translateY(-3.75px) rotate(-45deg)' : '';
-    if (desktopNav) desktopNav.style.opacity = open ? '0' : '1';
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      stopSmoothScroll();
-      header?.classList.remove('bg-[#f2ede4]/92', 'text-[#12100e]', 'bg-[#0b0a09]/90');
-      header?.classList.add('text-[#f2ede4]');
-    } else {
-      document.body.style.overflow = '';
-      startSmoothScroll();
-      updateHeaderSurface();
-    }
   };
 
-  toggleBtn?.addEventListener('click', () => setMenuState(!menuOpen));
+  toggleBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    setMenuState(!menuOpen);
+  });
+
+  document.addEventListener('click', e => {
+    if (!menuOpen) return;
+    const target = e.target as Node | null;
+    if (target && !menu?.contains(target) && !toggleBtn?.contains(target)) {
+      setMenuState(false);
+    }
+  });
+
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && menuOpen) setMenuState(false);
   });
 
-  // Smooth anchor scrolling + menu close
-  document.querySelectorAll<HTMLAnchorElement>('[data-scroll-link], [data-menu-link]').forEach(link => {
-    link.addEventListener('click', e => {
-      const href = link.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        if (menuOpen) setMenuState(false);
-        const target = document.querySelector(href) as HTMLElement | null;
-        if (target) scrollToTarget(target, 0);
-      }
-    });
-  });
-
-  // Hover preview in fullscreen menu
   document.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach(link => {
-    const updatePreview = () => {
-      const src = link.dataset.preview;
-      if (src && previewImg && previewImg.src !== src) {
-        previewImg.src = src;
-      }
-    };
-    link.addEventListener('mouseenter', updatePreview);
-    link.addEventListener('focus', updatePreview);
+    link.addEventListener('click', () => setMenuState(false));
   });
 
-  // Adaptive header background + scroll spy
+  // Lightweight throttled adaptive header surface + active nav spy
   const sections = ['home', 'portfolio', 'story', 'physical-store', 'about', 'faq', 'contact'];
+  let ticking = false;
   const updateHeaderSurface = () => {
-    if (!header || menuOpen) return;
+    ticking = false;
+    if (!header) return;
     const scrolled = window.scrollY > 56;
     let active = 'home';
     for (const id of sections) {
@@ -282,7 +210,7 @@ const lightSections = [
     document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]').forEach(a => {
       const isAct = a.dataset.navSection === active;
       a.classList.toggle('opacity-100', isAct);
-      a.classList.toggle('opacity-75', !isAct);
+      a.classList.toggle('opacity-80', !isAct);
     });
 
     header.classList.remove('bg-[#f2ede4]/92', 'text-[#12100e]', 'bg-[#0b0a09]/90', 'text-[#f2ede4]', 'backdrop-blur-md');
@@ -295,6 +223,15 @@ const lightSections = [
     }
   };
 
-  window.addEventListener('scroll', updateHeaderSurface, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateHeaderSurface);
+      }
+    },
+    { passive: true }
+  );
   updateHeaderSurface();
 </script>

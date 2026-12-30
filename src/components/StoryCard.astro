@@ -14,15 +14,14 @@ const portraitSrc = optimizePhotographyUrl(siteContent.storyPortraitUrl, 1000);
   id="story"
   class="relative w-full min-h-[92svh] lg:min-h-[110svh] bg-[#0b0a09] text-[#f2ede4] overflow-hidden flex flex-col justify-between py-20 sm:py-28"
 >
-  <!-- Full-bleed Parallax Darkroom Backdrop -->
+  <!-- Full-bleed Darkroom Backdrop -->
   <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
     <img
-      data-story-bg
       src={bgSrc}
       alt="Escena atmosférica de fondo"
       loading="lazy"
       decoding="async"
-      class="w-full h-[124%] -mt-[12%] object-cover opacity-55 will-change-transform"
+      class="w-full h-full object-cover opacity-55"
     />
     <div
       class="absolute inset-0"

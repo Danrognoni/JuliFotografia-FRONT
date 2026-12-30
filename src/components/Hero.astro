@@ -20,7 +20,7 @@ const heroSrcSet = buildSrcSet(siteContent.heroBgUrl, [640, 1024, 1600, 2200]);
   class="relative w-full min-h-[100svh] bg-[#0b0a09] text-[#f2ede4] flex flex-col justify-between overflow-x-clip"
 >
   <!-- Full-Bleed Photographic Canvas -->
-  <div data-hero-media class="absolute inset-0 z-0 overflow-hidden will-change-transform">
+  <div class="absolute inset-0 z-0 overflow-hidden">
     <img
       src={heroSrc}
       srcset={heroSrcSet || undefined}
@@ -28,7 +28,7 @@ const heroSrcSet = buildSrcSet(siteContent.heroBgUrl, [640, 1024, 1600, 2200]);
       alt={`${siteContent.brandName || 'Julieta Marateo'} — ${rawTitle}`}
       fetchpriority="high"
       decoding="sync"
-      class="w-full h-full object-cover object-center hero-ambient-drift will-change-transform"
+      class="w-full h-full object-cover object-center"
     />
 
     <!-- Localized Edge Vignettes ONLY -->
@@ -82,18 +82,17 @@ const heroSrcSet = buildSrcSet(siteContent.heroBgUrl, [640, 1024, 1600, 2200]);
 
   <!-- Bottom Asymmetric Editorial Statement -->
   <div
-    data-hero-content
-    class="relative z-20 mt-auto pb-8 sm:pb-12 lg:pb-14 px-5 sm:px-8 lg:px-12 lg:pr-20 max-w-[1480px] w-full mx-auto will-change-transform"
+    class="relative z-20 mt-auto pb-8 sm:pb-12 lg:pb-14 px-5 sm:px-8 lg:px-12 lg:pr-20 max-w-[1480px] w-full mx-auto"
   >
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
       <div class="lg:col-span-8">
         <h1 class="editorial-title text-[#f2ede4] select-none" style="font-size: var(--text-monumental);">
           <span class="block overflow-hidden pb-1">
-            <span data-hero-line class="block will-change-transform">{firstLine}</span>
+            <span class="block hero-line-enter">{firstLine}</span>
           </span>
           {secondLine && (
             <span class="block overflow-hidden pb-2 sm:pl-[8%] lg:pl-[12%]">
-              <span data-hero-line class="block italic font-light text-[#f2ede4]/95 will-change-transform">
+              <span class="block italic font-light text-[#f2ede4]/95 hero-line-enter-delay">
                 {secondLine}
               </span>
             </span>
