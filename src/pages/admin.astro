@@ -15,15 +15,15 @@ import {
   fetchPhysicalPhotosSSR,
   fetchPhysicalStoreConfigSSR,
   fetchSiteContentSSR,
-} from '../lib/api';
+} from '../lib/server/ssr';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all([
-  fetchSiteContentSSR(),
-  fetchAlbumsSSR(),
-  fetchPhysicalStoreConfigSSR(),
-  fetchPhysicalPhotosSSR(),
+  fetchSiteContentSSR(Astro.locals),
+  fetchAlbumsSSR(Astro.locals),
+  fetchPhysicalStoreConfigSSR(Astro.locals),
+  fetchPhysicalPhotosSSR(Astro.locals),
 ]);
 ---
 <Layout siteContent={siteContent}>

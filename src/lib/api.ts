@@ -1,59 +1,9 @@
-import { API_URL, BACKEND_API_URL } from './config';
+import { API_URL } from './config';
 import { clearAuth, getToken } from './auth';
-import { defaultAlbums, defaultPhysicalStoreConfig, defaultSiteContent } from './defaults';
-import type { Album, PhysicalPhotoItem, PhysicalStoreConfig, SiteContent } from './types';
-
-async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 4500): Promise<T | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function fetchSiteContentSSR(): Promise<SiteContent> {
-  const data = await fetchJsonWithTimeout<SiteContent>(`${BACKEND_API_URL}/site-content`);
-  return data ? { ...defaultSiteContent, ...data } : { ...defaultSiteContent };
-}
-
-export async function fetchAlbumsSSR(): Promise<Album[]> {
-  const data = await fetchJsonWithTimeout<Album[]>(`${BACKEND_API_URL}/albums`);
-  if (data && Array.isArray(data) && data.length > 0) {
-    return data;
-  }
-  return defaultAlbums;
-}
-
-export async function fetchAlbumByIdSSR(id: string): Promise<Album | null> {
-  const data = await fetchJsonWithTimeout<Album>(`${BACKEND_API_URL}/albums/${encodeURIComponent(id)}`);
-  if (data && data.id) return data;
-  const fallback = defaultAlbums.find(
-    a => a.id.toLowerCase() === id.toLowerCase() || (a.name || '').toLowerCase() === id.toLowerCase()
-  );
-  return fallback || null;
-}
-
-export async function fetchPhysicalStoreConfigSSR(): Promise<PhysicalStoreConfig> {
-  const data = await fetchJsonWithTimeout<PhysicalStoreConfig>(`${BACKEND_API_URL}/physical-store/config`);
-  return data ? { ...defaultPhysicalStoreConfig, ...data } : { ...defaultPhysicalStoreConfig };
-}
-
-export async function fetchPhysicalPhotosSSR(): Promise<PhysicalPhotoItem[]> {
-  const data = await fetchJsonWithTimeout<PhysicalPhotoItem[]>(`${BACKEND_API_URL}/physical-photos`);
-  return Array.isArray(data) ? data : [];
-}
 
 /**
- * Authenticated client-side API fetch helper (JSON or FormData).
+ * Lightweight client-side authenticated API fetch helper (~0.5kB gzipped).
+ * All calls go same-origin to /api/* handled natively by Cloudflare Workers + D1.
  */
 export async function apiFetch<T = unknown>(
   path: string,

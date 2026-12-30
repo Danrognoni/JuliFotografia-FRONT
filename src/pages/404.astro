@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { fetchSiteContentSSR } from '../lib/api';
+import { fetchSiteContentSSR } from '../lib/server/ssr';
 
-const siteContent = await fetchSiteContentSSR();
+const siteContent = await fetchSiteContentSSR(Astro.locals);
 ---
 <Layout title="404 — Fuera de encuadre" siteContent={siteContent}>
   <main id="main-content" class="min-h-screen bg-[#0b0a09] text-[#f2ede4] flex flex-col items-center justify-center px-6 text-center space-y-6">

@@ -10,6 +10,13 @@
     "binding": "ASSETS",
     "directory": "./dist"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "julietaph-db",
+      "database_id": "6b70d357-792e-4a2c-b1ac-88ef96632109"
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {
@@ -17,6 +24,8 @@
     }
   },
   "vars": {
-    "BACKEND_ORIGIN": "https://julietphotograph-back.onrender.com"
+    "FRONTEND_URL": "https://www.julietaph.workers.dev",
+    "ADMIN_EMAIL": "julietamarateo4@gmail.com",
+    "MAIL_TO": "julietamarateo4@gmail.com"
   }
 }

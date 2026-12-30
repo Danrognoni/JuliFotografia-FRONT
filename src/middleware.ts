@@ -1,7 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
-import { BACKEND_ORIGIN } from './lib/config';
 
-// Instant Edge WAF: block common automated vulnerability scanners before hitting SSR or origin
+// Instant Edge WAF: block common automated vulnerability scanners before hitting SSR or D1
 const BLOCKED_PATH_PATTERNS = [
   /\/\.(env|git|hg|svn|htaccess|htpasswd|aws|ssh)/i,
   /\/(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|adminer|cgi-bin)/i,
@@ -18,7 +17,7 @@ const CSP_DIRECTIVES = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  `img-src 'self' data: blob: https://res.cloudinary.com ${BACKEND_ORIGIN}`,
+  "img-src 'self' data: blob: https://res.cloudinary.com",
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",

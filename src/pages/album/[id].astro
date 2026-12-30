@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import AlbumGalleryIsland from '../../components/islands/AlbumGalleryIsland';
-import { fetchAlbumByIdSSR, fetchAlbumsSSR, fetchSiteContentSSR } from '../../lib/api';
+import { fetchAlbumByIdSSR, fetchAlbumsSSR, fetchSiteContentSSR } from '../../lib/server/ssr';
 
 const { id } = Astro.params;
 if (!id) {
@@ -9,9 +9,9 @@ if (!id) {
 }
 
 const [siteContent, albums, album] = await Promise.all([
-  fetchSiteContentSSR(),
-  fetchAlbumsSSR(),
-  fetchAlbumByIdSSR(id),
+  fetchSiteContentSSR(Astro.locals),
+  fetchAlbumsSSR(Astro.locals),
+  fetchAlbumByIdSSR(id, Astro.locals),
 ]);
 
 if (!album) {
