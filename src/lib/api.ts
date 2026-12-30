@@ -1,4 +1,4 @@
-import { API_URL } from './config';
+import { API_URL, BACKEND_API_URL } from './config';
 import { clearAuth, getToken } from './auth';
 import { defaultAlbums, defaultPhysicalStoreConfig, defaultSiteContent } from './defaults';
 import type { Album, PhysicalPhotoItem, PhysicalStoreConfig, SiteContent } from './types';
@@ -21,12 +21,12 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 4500): Promise<T
 }
 
 export async function fetchSiteContentSSR(): Promise<SiteContent> {
-  const data = await fetchJsonWithTimeout<SiteContent>(`${API_URL}/site-content`);
+  const data = await fetchJsonWithTimeout<SiteContent>(`${BACKEND_API_URL}/site-content`);
   return data ? { ...defaultSiteContent, ...data } : { ...defaultSiteContent };
 }
 
 export async function fetchAlbumsSSR(): Promise<Album[]> {
-  const data = await fetchJsonWithTimeout<Album[]>(`${API_URL}/albums`);
+  const data = await fetchJsonWithTimeout<Album[]>(`${BACKEND_API_URL}/albums`);
   if (data && Array.isArray(data) && data.length > 0) {
     return data;
   }
@@ -34,7 +34,7 @@ export async function fetchAlbumsSSR(): Promise<Album[]> {
 }
 
 export async function fetchAlbumByIdSSR(id: string): Promise<Album | null> {
-  const data = await fetchJsonWithTimeout<Album>(`${API_URL}/albums/${encodeURIComponent(id)}`);
+  const data = await fetchJsonWithTimeout<Album>(`${BACKEND_API_URL}/albums/${encodeURIComponent(id)}`);
   if (data && data.id) return data;
   const fallback = defaultAlbums.find(
     a => a.id.toLowerCase() === id.toLowerCase() || (a.name || '').toLowerCase() === id.toLowerCase()
@@ -43,12 +43,12 @@ export async function fetchAlbumByIdSSR(id: string): Promise<Album | null> {
 }
 
 export async function fetchPhysicalStoreConfigSSR(): Promise<PhysicalStoreConfig> {
-  const data = await fetchJsonWithTimeout<PhysicalStoreConfig>(`${API_URL}/physical-store/config`);
+  const data = await fetchJsonWithTimeout<PhysicalStoreConfig>(`${BACKEND_API_URL}/physical-store/config`);
   return data ? { ...defaultPhysicalStoreConfig, ...data } : { ...defaultPhysicalStoreConfig };
 }
 
 export async function fetchPhysicalPhotosSSR(): Promise<PhysicalPhotoItem[]> {
-  const data = await fetchJsonWithTimeout<PhysicalPhotoItem[]>(`${API_URL}/physical-photos`);
+  const data = await fetchJsonWithTimeout<PhysicalPhotoItem[]>(`${BACKEND_API_URL}/physical-photos`);
   return Array.isArray(data) ? data : [];
 }
 

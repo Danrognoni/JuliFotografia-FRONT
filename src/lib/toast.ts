@@ -57,7 +57,9 @@ export function initToastContainer(): void {
     close.setAttribute('aria-label', 'Cerrar notificación');
     close.onclick = () => el.remove();
 
-    el.append(dot, text, close);
+    el.appendChild(dot);
+    el.appendChild(text);
+    el.appendChild(close);
     root.appendChild(el);
 
     setTimeout(() => {

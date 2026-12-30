@@ -4,6 +4,8 @@
 /dist
 /.astro
 /.vercel
+/.wrangler
+.dev.vars*
 .env
 /tmp
 /out-tsc
