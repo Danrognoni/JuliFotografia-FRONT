@@ -17,14 +17,14 @@ interface Props {
 
 const {
   title,
-  description = 'Portfolio fotográfico editorial, artístico y obras Fine Art de Julieta Marateo. Mar del Plata, Argentina.',
+  description = 'Portfolio fotográfico editorial, naturaleza, arquitectura y ediciones Fine Art de Julieta Marateo. Mar del Plata, Argentina.',
   ogImage,
   siteContent,
   preloadHero = false,
 } = Astro.props;
 
 const brand = siteContent.brandName || 'Julieta Marateo';
-const pageTitle = title || `${brand} — Fotografía Editorial, Artística & Fine Art`;
+const pageTitle = title || `${brand} — Fotografía de Autor & Fine Art`;
 const heroPreloadUrl = optimizePhotographyUrl(siteContent.heroBgUrl, 1600);
 const resolvedOg = optimizePhotographyUrl(ogImage || siteContent.heroBgUrl, 1200);
 const fontInfo = resolveFontFamily(siteContent.globalFont);
@@ -48,11 +48,14 @@ const personSchema = {
 };
 ---
 <!doctype html>
-<html lang="es" style={`--font-heading:${fontInfo.stack};--font-primary:${fontInfo.stack};--font-display:${fontInfo.stack};--font-editorial:${fontInfo.stack};`}>
+<html
+  lang="es"
+  style={`--font-heading:${fontInfo.stack};--font-primary:${fontInfo.stack};--font-display:${fontInfo.stack};--font-editorial:${fontInfo.stack};`}
+>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0a09" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0e0d" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" />
@@ -78,14 +81,14 @@ const personSchema = {
     )}
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Hanken+Grotesk:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
     {needsExtraFont && <link rel="stylesheet" href={extraFontHref} />}
 
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
   </head>
-  <body class="bg-[#0b0a09] text-[#f2ede4] antialiased selection:bg-[#c87d4b] selection:text-[#0b0a09]">
+  <body class="bg-[#0d0e0d] text-[#f3f1eb] antialiased">
     <a href="#main-content" class="skip-link">Saltar al contenido</a>
 
     <slot />

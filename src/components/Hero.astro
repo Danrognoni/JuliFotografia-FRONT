@@ -1,144 +1,179 @@
 ---
-import type { SiteContent } from '../lib/types';
+import type { Album, SiteContent } from '../lib/types';
 import { buildSrcSet, optimizePhotographyUrl } from '../lib/color-contrast';
 
 interface Props {
   siteContent: SiteContent;
+  albums: Album[];
 }
 
-const { siteContent } = Astro.props;
+const { siteContent, albums } = Astro.props;
 const rawTitle = (siteContent.heroTitle || 'Naturaleza sin filtro').trim();
-const words = rawTitle.split(/\s+/);
-const splitAt = words.length > 1 ? Math.ceil(words.length / 2) : words.length;
-const firstLine = words.slice(0, splitAt).join(' ');
-const secondLine = words.length > 1 ? words.slice(splitAt).join(' ') : '';
 const heroSrc = optimizePhotographyUrl(siteContent.heroBgUrl, 1800);
 const heroSrcSet = buildSrcSet(siteContent.heroBgUrl, [640, 1024, 1600, 2200]);
+const featuredSeries = albums.slice(0, 4);
 ---
 <section
   id="home"
-  class="relative w-full min-h-[100svh] bg-[#0b0a09] text-[#f2ede4] flex flex-col justify-between overflow-x-clip"
+  class="relative w-full min-h-[94svh] lg:min-h-[100svh] bg-[#0d0e0d] text-[#f3f1eb] flex flex-col justify-end overflow-hidden"
 >
-  <!-- Full-Bleed Photographic Canvas -->
+  <!-- Full-Bleed Protagonist Photograph -->
   <div class="absolute inset-0 z-0 overflow-hidden">
     <img
+      id="hero-stage-img"
       src={heroSrc}
       srcset={heroSrcSet || undefined}
       sizes="100vw"
+      width="1800"
+      height="1200"
       alt={`${siteContent.brandName || 'Julieta Marateo'} — ${rawTitle}`}
       fetchpriority="high"
       decoding="sync"
-      class="w-full h-full object-cover object-center"
+      class="w-full h-full object-cover object-center hero-plate-motion transition-opacity duration-500"
     />
 
-    <!-- Localized Edge Vignettes ONLY -->
+    <!-- Localized Edge Scrims for crisp contrast (mobile adds subtle mid-band protection against bright sky) -->
     <div
-      class="absolute inset-x-0 top-0 h-52 pointer-events-none"
-      style="background: linear-gradient(to bottom, rgba(11,10,9,0.82) 0%, rgba(11,10,9,0.44) 55%, rgba(11,10,9,0) 100%);"
+      class="absolute inset-0 sm:hidden pointer-events-none"
+      style="background: linear-gradient(to bottom, rgba(13,14,13,0.68) 0%, rgba(13,14,13,0.46) 44%, rgba(13,14,13,0.92) 100%);"
       aria-hidden="true"
     ></div>
     <div
-      class="hidden lg:block absolute inset-y-0 right-0 w-20 pointer-events-none"
-      style="background: linear-gradient(to left, rgba(11,10,9,0.62) 0%, rgba(11,10,9,0) 100%);"
+      class="hidden sm:block absolute inset-x-0 top-0 h-36 pointer-events-none"
+      style="background: linear-gradient(to bottom, rgba(13,14,13,0.72) 0%, rgba(13,14,13,0) 100%);"
       aria-hidden="true"
     ></div>
     <div
-      class="absolute inset-x-0 bottom-0 h-[54%] pointer-events-none"
-      style="background: linear-gradient(to top, rgba(11,10,9,0.9) 0%, rgba(11,10,9,0.48) 46%, rgba(11,10,9,0) 100%);"
+      class="hidden sm:block absolute inset-x-0 bottom-0 h-[52%] pointer-events-none"
+      style="background: linear-gradient(to top, rgba(13,14,13,0.92) 0%, rgba(13,14,13,0.52) 52%, rgba(13,14,13,0) 100%);"
       aria-hidden="true"
     ></div>
-  </div>
-
-  <!-- Subtle Architectural Hairline & Vertical Coordinates -->
-  <div class="hidden lg:block absolute inset-y-0 right-12 z-10 w-[1px] bg-[#f2ede4]/12 pointer-events-none" aria-hidden="true"></div>
-  <div
-    class="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-6 pointer-events-none select-none"
-    aria-hidden="true"
-  >
-    <span
-      class="font-mono text-[9px] tracking-[0.26em] uppercase text-[#f2ede4]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]"
-      style="writing-mode: vertical-rl; transform: rotate(180deg);"
-    >
-      Archivo Fotográfico · Mar del Plata · 38°00'S 57°33'W
-    </span>
-    <span class="w-[1px] h-10 bg-[#c87d4b]"></span>
   </div>
 
   <!-- Admin Edit Trigger Slot (mounted only when authenticated) -->
-  <div data-admin-slot="hero" class="absolute top-24 sm:top-28 right-5 sm:right-16 z-30"></div>
+  <div data-admin-slot="hero" class="absolute top-24 sm:top-28 right-5 sm:right-12 z-30"></div>
 
-  <!-- Top Spacer beneath Fixed Header -->
-  <div class="relative z-10 pt-24 sm:pt-28 px-5 sm:px-8 lg:px-12 max-w-[1480px] w-full mx-auto">
-    <div class="flex items-center justify-between border-t border-[#f2ede4]/25 pt-4">
-      <span class="font-mono-meta text-[#f2ede4]/95 [text-shadow:0_1px_12px_rgba(0,0,0,0.8)] flex items-center gap-2.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#c87d4b]"></span>
-        <span>01 / La Mirada Detrás de la Imagen</span>
-      </span>
-      <span class="hidden sm:inline font-mono-meta text-[#f2ede4]/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.8)]">
-        Edición 2026
-      </span>
-    </div>
-  </div>
-
-  <!-- Bottom Asymmetric Editorial Statement -->
+  <!-- Bottom Editorial Composition -->
   <div
-    class="relative z-20 mt-auto pb-8 sm:pb-12 lg:pb-14 px-5 sm:px-8 lg:px-12 lg:pr-20 max-w-[1480px] w-full mx-auto"
+    class="relative z-20 pt-28 pb-8 sm:pb-11 lg:pb-14 px-5 sm:px-8 lg:px-12 max-w-[1520px] w-full mx-auto"
+    style="padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));"
   >
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-      <div class="lg:col-span-8">
-        <h1 class="editorial-title text-[#f2ede4] select-none" style="font-size: var(--text-monumental);">
-          <span class="block overflow-hidden pb-1">
-            <span class="block hero-line-enter">{firstLine}</span>
-          </span>
-          {secondLine && (
-            <span class="block overflow-hidden pb-2 sm:pl-[8%] lg:pl-[12%]">
-              <span class="block italic font-light text-[#f2ede4]/95 hero-line-enter-delay">
-                {secondLine}
-              </span>
-            </span>
-          )}
+      <!-- Monumental Editorial Title & Location Subtitle -->
+      <div class="lg:col-span-7 space-y-4 hero-title-motion">
+        <h1
+          class="editorial-title text-[#f3f1eb] pb-1"
+          style="font-size: var(--text-monumental);"
+        >
+          {rawTitle}
         </h1>
-      </div>
+        <p class="text-base sm:text-lg font-light text-[#e5e2d9] max-w-xl leading-relaxed">
+          {siteContent.heroSubtitle || 'Registros vívidos'}
+          <span class="mx-2.5 text-[#cc9b6a]" aria-hidden="true">·</span>
+          <span class="text-[#c4c1b8]">{siteContent.contactLocation || 'Mar del Plata, Argentina.'}</span>
+        </p>
 
-      <div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-end gap-6 sm:gap-7 pb-1">
-        <div class="w-full lg:max-w-xs lg:text-right space-y-3 border-t border-[#f2ede4]/20 pt-5">
-          <p class="font-mono-meta text-[#c87d4b]">
-            {siteContent.brandTagline || 'Fotógrafa'} · {siteContent.contactLocation || 'Mar del Plata'}
-          </p>
-          <p class="text-sm sm:text-base font-light text-[#f2ede4]/90 leading-relaxed">
-            {siteContent.heroSubtitle || 'Registros vívidos'}
-          </p>
-        </div>
-
-        <div class="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-6">
+        <div class="pt-2 flex flex-wrap items-center gap-4">
           <a
             href="#portfolio"
             data-scroll-link
-            data-cursor="EXPLORAR"
-            class="group inline-flex items-center gap-4 text-xs sm:text-[13px] font-medium uppercase tracking-[0.18em] text-[#f2ede4] min-h-[48px] py-2 cursor-pointer"
+            class="btn-accent"
           >
-            <span class="border-b border-[#f2ede4]/40 group-hover:border-[#c87d4b] pb-1 transition-colors duration-300">
-              {siteContent.heroButtonText || 'Explorar proyectos'}
-            </span>
-            <span class="w-11 h-11 rounded-full border border-[#f2ede4]/35 group-hover:border-[#c87d4b] group-hover:bg-[#c87d4b] group-hover:text-[#0b0a09] flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-              <svg class="w-4 h-4 transition-transform duration-500 group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-              </svg>
-            </span>
+            <span>{siteContent.heroButtonText || 'Explorar proyectos'}</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
           </a>
-
           <a
-            href="#portfolio"
+            href="#physical-store"
             data-scroll-link
-            aria-label="Desplazar al portfolio fotográfico"
-            class="hidden sm:flex flex-col items-center gap-2 text-[#f2ede4]/55 hover:text-[#f2ede4] transition cursor-pointer"
+            class="btn-tonal-dark"
           >
-            <span class="w-[1px] h-10 bg-[#f2ede4]/25 relative overflow-hidden">
-              <span class="absolute inset-0 bg-[#c87d4b] scroll-hairline-anim"></span>
-            </span>
+            <span>Obras Físicas</span>
           </a>
         </div>
       </div>
+
+      <!-- Curated Exhibition Plate Strip (Direct Gateway into Julieta's Real Series) -->
+      {featuredSeries.length > 0 && (
+        <div class="lg:col-span-5 lg:justify-self-end w-full lg:max-w-[490px]">
+          <div class="bg-[#0d0e0d]/72 backdrop-blur-md p-3 sm:p-3.5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 px-1">
+              <span class="meta-label text-[#c4c1b8]">Series en exposición</span>
+              <span class="text-[11px] text-[#99968d] tabular-nums">{albums.length} colecciones</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+              {featuredSeries.map(album => {
+                const thumb = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, 420);
+                const fullPreview = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, 1800);
+                const title = album.title || album.name;
+                return (
+                  <a
+                    href={`/album/${encodeURIComponent(album.id)}`}
+                    data-hero-plate
+                    data-preview-src={fullPreview}
+                    class="group block min-w-0 focus-visible:outline-2 focus-visible:outline-[#cc9b6a] focus-visible:outline-offset-2"
+                  >
+                    <div class="aspect-[4/5] w-full overflow-hidden bg-[#181a19]">
+                      <img
+                        src={thumb}
+                        alt={title}
+                        width="240"
+                        height="300"
+                        loading="eager"
+                        decoding="async"
+                        class="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      />
+                    </div>
+                    <span class="block mt-1.5 text-[11px] text-[#e5e2d9] group-hover:text-[#cc9b6a] transition-colors duration-200 truncate">
+                      {title}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   </div>
 </section>
+
+<script>
+  const heroImg = document.getElementById('hero-stage-img') as HTMLImageElement | null;
+  const plates = document.querySelectorAll<HTMLAnchorElement>('[data-hero-plate]');
+
+  if (heroImg && plates.length > 0 && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const originalSrc = heroImg.currentSrc || heroImg.src;
+    const originalSrcSet = heroImg.getAttribute('srcset') || '';
+    let restoreTimer: number | null = null;
+
+    const swapTo = (nextSrc: string, restore = false) => {
+      if (restoreTimer) window.clearTimeout(restoreTimer);
+      heroImg.style.opacity = '0.78';
+      window.setTimeout(() => {
+        if (restore) {
+          heroImg.src = originalSrc;
+          if (originalSrcSet) heroImg.setAttribute('srcset', originalSrcSet);
+        } else {
+          heroImg.removeAttribute('srcset');
+          heroImg.src = nextSrc;
+        }
+        heroImg.style.opacity = '1';
+      }, 140);
+    };
+
+    plates.forEach(plate => {
+      const preview = plate.dataset.previewSrc;
+      if (!preview) return;
+      plate.addEventListener('mouseenter', () => {
+        const pre = new Image();
+        pre.src = preview;
+        swapTo(preview, false);
+      });
+      plate.addEventListener('mouseleave', () => {
+        restoreTimer = window.setTimeout(() => swapTo(originalSrc, true), 260);
+      });
+    });
+  }
+</script>

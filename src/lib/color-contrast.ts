@@ -4,6 +4,7 @@ const LEGACY_TEMPLATE_HEXES = new Set([
   '#dfe7fd', '#c6b4ee', '#edf3f8', '#faf9f6', '#faf6e8', '#fbf8ee',
   '#f5eedc', '#e1f2f2', '#d9f0ee', '#e4d5b7', '#e7dff7', '#e48bb9',
   '#fde2e4', '#6a994e', '#e9f0f6', '#edf2ec', '#faeee7', '#ffffff', '#fff',
+  '#f2ede4', '#faf7f2', '#0b0a09', '#11100f', '#0e0d0c',
 ]);
 
 export function resolveEditorialBg(rawHex: string | null | undefined, curatedDefault: string): string {
@@ -33,7 +34,12 @@ export interface ContrastTheme {
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
+  accent: string;
+  accentHover: string;
+  surfaceTonal: string;
+  surfaceTonalHover: string;
   borderColor: string;
+  inputBg: string;
   inputBorder: string;
   inputText: string;
 }
@@ -43,22 +49,32 @@ export function getContrastTheme(hex: string): ContrastTheme {
   if (light) {
     return {
       isLight: true,
-      textPrimary: '#1a1a1a',
-      textSecondary: '#47423c',
-      textMuted: '#6d665d',
-      borderColor: 'rgba(18, 16, 14, 0.13)',
-      inputBorder: 'rgba(18, 16, 14, 0.24)',
-      inputText: '#1a1a1a',
+      textPrimary: '#141514',
+      textSecondary: '#3f423e',
+      textMuted: '#5b5e59',
+      accent: '#875b30',
+      accentHover: '#6f4822',
+      surfaceTonal: 'rgba(20, 21, 20, 0.055)',
+      surfaceTonalHover: 'rgba(20, 21, 20, 0.10)',
+      borderColor: 'rgba(20, 21, 20, 0.12)',
+      inputBg: 'rgba(20, 21, 20, 0.045)',
+      inputBorder: 'rgba(20, 21, 20, 0.20)',
+      inputText: '#141514',
     };
   }
   return {
     isLight: false,
-    textPrimary: '#f5f5f5',
-    textSecondary: '#c7bfb3',
-    textMuted: '#8f877b',
-    borderColor: 'rgba(242, 237, 228, 0.14)',
-    inputBorder: 'rgba(242, 237, 228, 0.24)',
-    inputText: '#f5f5f5',
+    textPrimary: '#f3f1eb',
+    textSecondary: '#c4c1b8',
+    textMuted: '#99968d',
+    accent: '#cc9b6a',
+    accentHover: '#ddb284',
+    surfaceTonal: 'rgba(243, 241, 235, 0.07)',
+    surfaceTonalHover: 'rgba(243, 241, 235, 0.13)',
+    borderColor: 'rgba(243, 241, 235, 0.13)',
+    inputBg: 'rgba(243, 241, 235, 0.055)',
+    inputBorder: 'rgba(243, 241, 235, 0.22)',
+    inputText: '#f3f1eb',
   };
 }
 
@@ -109,33 +125,34 @@ export function sanitizeWhatsAppDigits(raw: string | null | undefined, fallback 
 }
 
 export const SERIF_FONTS = new Set([
-  'Playfair Display',
+  'Baskervville',
+  'Libre Caslon Display',
+  'Bodoni Moda',
+  'Gilda Display',
+  'Prata',
+  'Italiana',
   'Cinzel',
+  'Playfair Display',
   'Cormorant Garamond',
   'Lora',
-  'Bodoni Moda',
   'DM Serif Display',
-  'Prata',
   'Abril Fatface',
   'Cinzel Decorative',
-  'Italiana',
 ]);
 
 export const CORE_PRELOADED_FONTS = new Set([
-  'Cormorant Garamond',
-  'Playfair Display',
-  'Plus Jakarta Sans',
-  'JetBrains Mono',
+  'Baskervville',
+  'Hanken Grotesk',
 ]);
 
 export function resolveFontFamily(fontName?: string, forceExplicit = false): { name: string; stack: string } {
-  let clean = (fontName || 'Cormorant Garamond').trim();
-  if (!forceExplicit && clean === 'Cinzel') {
-    clean = 'Cormorant Garamond';
+  let clean = (fontName || 'Baskervville').trim();
+  if (!forceExplicit && (clean === 'Cinzel' || clean === 'Cormorant Garamond' || clean === 'Playfair Display')) {
+    clean = 'Baskervville';
   }
   const fallback = SERIF_FONTS.has(clean)
-    ? `'Playfair Display', Georgia, serif`
-    : `'Plus Jakarta Sans', system-ui, -apple-system, sans-serif`;
+    ? `Georgia, 'Times New Roman', serif`
+    : `'Hanken Grotesk', system-ui, -apple-system, sans-serif`;
   return { name: clean, stack: `'${clean}', ${fallback}` };
 }
 

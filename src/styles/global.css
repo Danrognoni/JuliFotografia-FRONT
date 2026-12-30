@@ -1,93 +1,121 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-editorial: 'Cormorant Garamond', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-display: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-editorial: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
 
-  --color-atelier-ink: #0b0a09;
-  --color-atelier-charcoal: #141210;
-  --color-atelier-obsidian: #1c1917;
-  --color-atelier-stone: #f2ede4;
-  --color-atelier-ivory: #faf7f2;
-  --color-atelier-linen: #e6dfd3;
-  --color-atelier-ember: #c87d4b;
-  --color-atelier-ember-light: #dfa074;
-  --color-atelier-pine: #1d3935;
-  --color-atelier-dusk: #4c4157;
+  --color-gallery-obsidian: #0d0e0d;
+  --color-gallery-slate: #151716;
+  --color-gallery-moss: #1b2220;
+  --color-gallery-limestone: #f4f2ec;
+  --color-gallery-paper: #eae6dd;
+  --color-gallery-ivory: #f8f6f1;
+  --color-gallery-ink: #141514;
+  --color-gallery-muted: #5b5e59;
+  --color-gallery-brass: #cc9b6a;
+  --color-gallery-brass-deep: #875b30;
 }
 
 :root {
-  --font-primary: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-body: 'Plus Jakarta Sans', 'Helvetica Neue', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-editorial: 'Cormorant Garamond', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-primary: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --font-editorial: 'Baskervville', Georgia, 'Times New Roman', serif;
 
-  --atelier-ink: #0b0a09;
-  --atelier-charcoal: #141210;
-  --atelier-obsidian: #1d1a17;
-  --atelier-stone: #f2ede4;
-  --atelier-ivory: #faf7f2;
-  --atelier-linen: #e6dfd3;
-  --atelier-ember: #c87d4b;
-  --atelier-ember-light: #dfa074;
-  --atelier-pine: #1d3935;
-  --atelier-dusk: #4c4157;
+  --gallery-obsidian: #0d0e0d;
+  --gallery-slate: #151716;
+  --gallery-limestone: #f4f2ec;
+  --gallery-paper: #eae6dd;
+  --gallery-ivory: #f8f6f1;
+  --gallery-ink: #141514;
+  --gallery-brass: #cc9b6a;
+  --gallery-brass-deep: #875b30;
 
-  --rule-dark: rgba(242, 237, 228, 0.14);
-  --rule-light: rgba(11, 10, 9, 0.13);
+  --text-monumental: clamp(2.35rem, 6.2vw, 5.75rem);
+  --text-display: clamp(2rem, 4.4vw, 4.15rem);
+  --text-chapter: clamp(1.85rem, 3.6vw, 3.35rem);
+  --text-subdisplay: clamp(1.3rem, 2.1vw, 1.95rem);
+  --text-caption: 0.75rem;
 
-  --text-monumental: clamp(2.5rem, 8.2vw, 8.25rem);
-  --text-display: clamp(2.15rem, 5.6vw, 5.65rem);
-  --text-chapter: clamp(1.95rem, 4.4vw, 4.25rem);
-  --text-subdisplay: clamp(1.3rem, 2.4vw, 2.15rem);
-  --text-micro: 0.6875rem;
+  --ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-plate: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+/* Native Cross-Document View Transitions (zero JS) */
+@view-transition {
+  navigation: auto;
 }
 
 @layer base {
   html {
     font-family: var(--font-body);
-    background-color: var(--atelier-ink);
-    color: var(--atelier-stone);
+    background-color: var(--gallery-obsidian);
+    color: #f3f1eb;
+    color-scheme: dark;
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(204, 155, 106, 0.18);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   body {
     margin: 0;
-    background-color: var(--atelier-ink);
-    color: var(--atelier-stone);
+    background-color: var(--gallery-obsidian);
+    color: #f3f1eb;
+    caret-color: var(--gallery-brass);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a,
+  button,
+  summary,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
   }
 
   :focus-visible {
-    outline: 2px solid var(--atelier-ember);
+    outline: 2px solid var(--gallery-brass);
     outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--gallery-brass);
+    color: var(--gallery-obsidian);
   }
 }
 
-/* Native CSS rendering isolation for off-screen sections (huge scroll performance win) */
+/* Anchor offsets for fixed header */
+#home,
 #portfolio,
 #story,
 #physical-store,
 #about,
 #faq,
 #contact {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 900px;
+  scroll-margin-top: 5.5rem;
 }
 
 @media (max-width: 767px) {
@@ -103,118 +131,317 @@
   }
 }
 
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 1rem;
-  z-index: 10050;
-  background: var(--atelier-ember);
-  color: var(--atelier-ink);
-  padding: 0.75rem 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
-  transition: top 0.2s ease;
-}
-.skip-link:focus {
-  top: 1rem;
+@layer components {
+  .touch-target-48 {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 10050;
+    background: var(--gallery-brass);
+    color: var(--gallery-obsidian);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
+  }
+
+  .meta-label {
+    font-family: var(--font-body);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .editorial-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-underline-offset: 4px;
+  }
+  .editorial-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.38s var(--ease-editorial);
+  }
+  .editorial-link:hover::after,
+  .editorial-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Borderless tonal buttons (no chalky wireframe borders) */
+  .btn-tonal-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.75rem 1.35rem;
+    border: 1px solid transparent;
+    background-color: rgba(243, 241, 235, 0.09);
+    color: #f3f1eb;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: background-color 0.28s var(--ease-editorial), color 0.28s var(--ease-editorial), transform 0.24s var(--ease-editorial);
+  }
+  .btn-tonal-dark:hover {
+    background-color: rgba(243, 241, 235, 0.16);
+  }
+  .btn-tonal-dark:active {
+    background-color: rgba(243, 241, 235, 0.22);
+    transform: scale(0.985);
+  }
+
+  .btn-tonal-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.75rem 1.35rem;
+    border: 1px solid transparent;
+    background-color: rgba(20, 21, 20, 0.065);
+    color: #141514;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: background-color 0.28s var(--ease-editorial), color 0.28s var(--ease-editorial), transform 0.24s var(--ease-editorial);
+  }
+  .btn-tonal-light:hover {
+    background-color: rgba(20, 21, 20, 0.12);
+  }
+  .btn-tonal-light:active {
+    background-color: rgba(20, 21, 20, 0.17);
+    transform: scale(0.985);
+  }
+
+  .btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 46px;
+    padding: 0.85rem 1.65rem;
+    border: 1px solid transparent;
+    background-color: var(--gallery-brass);
+    color: var(--gallery-obsidian);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background-color 0.28s var(--ease-editorial), transform 0.24s var(--ease-editorial);
+  }
+  .btn-accent:hover {
+    background-color: #ddb284;
+  }
+  .btn-accent:active {
+    transform: scale(0.985);
+  }
+
+  /* Photographic Plate & Subtle Zoom */
+  .photo-plate {
+    position: relative;
+    overflow: hidden;
+    background-color: #181a19;
+  }
+  .photo-plate > img {
+    transition: transform 0.9s var(--ease-plate);
+  }
+  .group:hover .photo-plate > img,
+  .photo-plate:hover > img {
+    transform: scale(1.035);
+  }
+
+  /* Museum Archival Passe-Partout Mount (Fine Art Prints) */
+  .archival-mount {
+    background-color: #171918;
+    padding: clamp(1.1rem, 2.8vw, 2.4rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .archival-mount-light {
+    background-color: #e6e2d8;
+    padding: clamp(1.1rem, 2.8vw, 2.4rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .archival-print-shadow {
+    box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+  }
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-.font-editorial {
-  font-family: var(--font-editorial);
-}
-.font-mono-meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.editorial-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.028em;
-  line-height: 0.96;
-}
-
-.editorial-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.editorial-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.35s var(--ease-cinema);
-}
-.editorial-link:hover::after,
-.editorial-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
-.editorial-frame {
-  overflow: hidden;
-  background-color: #171513;
-}
-.editorial-frame img {
-  transition: transform 0.65s var(--ease-cinema);
-}
-.editorial-frame:hover img {
-  transform: scale(1.03);
-}
-
-.touch-target-48 {
-  min-width: 44px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Thin darkroom scrollbar */
+/* Custom Darkroom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--atelier-ink);
+  background: var(--gallery-obsidian);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(242, 237, 228, 0.25);
+  background: rgba(243, 241, 235, 0.22);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--atelier-ember);
+  background: var(--gallery-brass);
 }
 
-/* Pure GPU CSS Hero Entrance (zero JS) */
-@keyframes heroLineUp {
+/* Horizontal Contact Sheet Snap Scrollbar */
+.contact-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.contact-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hero Subtle Settle (Visible from Frame 0 — NEVER starts at opacity 0!) */
+@keyframes heroPlateSettle {
   from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
+    transform: scale(1.055);
   }
   to {
-    opacity: 1;
+    transform: scale(1);
+  }
+}
+.hero-plate-motion {
+  animation: heroPlateSettle 1.8s var(--ease-editorial) both;
+}
+
+@keyframes heroTitleSettle {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
     transform: translate3d(0, 0, 0);
   }
 }
-.hero-line-enter {
-  animation: heroLineUp 0.7s var(--ease-cinema) both;
+.hero-title-motion {
+  animation: heroTitleSettle 0.9s var(--ease-editorial) both;
 }
-.hero-line-enter-delay {
-  animation: heroLineUp 0.7s var(--ease-cinema) 0.12s both;
+
+/* Pure CSS Scroll-Driven Progress Hairline (GPU compositor, 0 JS) */
+@supports (animation-timeline: scroll()) {
+  @keyframes scrollProgressGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  #scroll-progress-bar {
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: scrollProgressGrow linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  /* Subtle photographic depth drift on parallax plates */
+  @keyframes subtlePlateParallax {
+    from { transform: translate3d(0, -3%, 0) scale(1.06); }
+    to { transform: translate3d(0, 3%, 0) scale(1.06); }
+  }
+  .parallax-plate {
+    animation: subtlePlateParallax linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+/*
+ * CRITICAL VISIBILITY CONTRACT:
+ * Every element renders fully visible (opacity: 1) by default.
+ * Below-the-fold reveals use subtle physical settle (exponential ease-out from an already-visible state)
+ * so no section or photograph can ever look faint, washed out, or invisible.
+ */
+[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+[data-reveal='armed'] {
+  transform: translate3d(0, 16px, 0);
+  transition: transform 0.72s var(--ease-editorial);
+}
+[data-reveal='armed-plate'] {
+  transform: translate3d(0, 18px, 0);
+  transition: transform 0.82s var(--ease-editorial);
+}
+[data-reveal='armed-plate'] .photo-plate > img {
+  transform: scale(1.045);
+  transition: transform 1.05s var(--ease-plate);
+}
+[data-reveal='revealed'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.72s var(--ease-editorial);
+}
+[data-reveal='revealed'] .photo-plate > img {
+  transform: scale(1);
+}
+[data-reveal='revealed'] .group:hover .photo-plate > img,
+[data-reveal='revealed'].group:hover .photo-plate > img {
+  transform: scale(1.035);
+}
+
+/* Native <details> FAQ rotation */
+details[data-faq] > summary {
+  list-style: none;
+}
+details[data-faq] > summary::-webkit-details-marker {
+  display: none;
+}
+details[data-faq] .faq-plus {
+  transition: transform 0.32s var(--ease-editorial), background-color 0.28s var(--ease-editorial), color 0.28s var(--ease-editorial);
+}
+details[data-faq][open] .faq-plus {
+  transform: rotate(45deg);
+  background-color: var(--gallery-brass);
+  color: var(--gallery-obsidian);
 }
 
 @keyframes fadeIn {
@@ -222,28 +449,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-fadeIn {
-  animation: fadeIn 0.22s var(--ease-cinema) forwards;
-}
-
-@keyframes scrollLinePulse {
-  0% { transform: scaleY(0); transform-origin: top; }
-  45% { transform: scaleY(1); transform-origin: top; }
-  55% { transform: scaleY(1); transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
-}
-.scroll-hairline-anim {
-  animation: scrollLinePulse 2.4s var(--ease-cinema) infinite;
-}
-
-/* Crisp GPU-only Scroll Reveal (no heavy clip-path repaints) */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.55s var(--ease-cinema), transform 0.55s var(--ease-cinema);
-}
-[data-reveal].is-revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  animation: fadeIn 0.22s var(--ease-editorial) forwards;
 }
 
 /* Canvas Editor Handles (loaded only in admin mode) */
@@ -255,8 +461,8 @@
   width: 24px;
   height: 24px;
   background-color: #ffffff;
-  color: #0b0a09;
-  border: 2px solid #0b0a09;
+  color: #0d0e0d;
+  border: 2px solid #0d0e0d;
   border-radius: 9999px;
   display: flex;
   align-items: center;
@@ -269,7 +475,7 @@
 .resize-handle {
   position: absolute;
   background-color: #ffffff;
-  border: 2px solid #0b0a09;
+  border: 2px solid #0d0e0d;
   z-index: 70;
   touch-action: none;
 }
@@ -285,13 +491,25 @@
 .resize-w { left: -5px; top: 50%; transform: translateY(-50%); width: 7px; height: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .hero-line-enter,
-  .hero-line-enter-delay,
-  .scroll-hairline-anim { animation: none; }
-  [data-reveal] {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-plate-motion,
+  .hero-title-motion,
+  .parallax-plate,
+  .animate-fadeIn {
+    animation: none !important;
+  }
+  [data-reveal],
+  [data-reveal='armed'],
+  [data-reveal='armed-plate'],
+  [data-reveal='revealed'] {
     opacity: 1 !important;
+    clip-path: none !important;
     transform: none !important;
+    transition: none !important;
+  }
+  .photo-plate > img {
     transition: none !important;
   }
 }

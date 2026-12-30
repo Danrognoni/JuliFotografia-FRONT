@@ -27,12 +27,12 @@ const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all(
 ]);
 ---
 <Layout siteContent={siteContent}>
-  <div class="relative min-h-screen bg-[#0b0a09] text-[#f2ede4]">
+  <div class="relative min-h-screen bg-[#0d0e0d] text-[#f3f1eb]">
     <Header siteContent={siteContent} physicalConfig={physicalConfig} />
     <main id="main-content">
-      <Hero siteContent={siteContent} />
+      <Hero siteContent={siteContent} albums={albums} />
       <Portfolio siteContent={siteContent} albums={albums} />
-      <StoryCard siteContent={siteContent} />
+      <StoryCard siteContent={siteContent} albums={albums} />
       <PhysicalShowcaseIsland client:visible initialConfig={physicalConfig} initialPhotos={physicalPhotos} />
       <About siteContent={siteContent} />
       <Faq siteContent={siteContent} />

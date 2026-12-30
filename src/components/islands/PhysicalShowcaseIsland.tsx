@@ -28,6 +28,8 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
   const [zoomOpen, setZoomOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const touchStartY = useRef<number | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const closeDrawerBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const syncAuth = (admin: boolean) => {
@@ -61,10 +63,12 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
     if (!selected) return;
     document.body.style.overflow = 'hidden';
     stopSmoothScroll();
+    window.setTimeout(() => closeDrawerBtnRef.current?.focus(), 30);
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (zoomOpen) setZoomOpen(false);
-        else setSelected(null);
+        else closeDrawer();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -76,18 +80,18 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
   }, [selected, zoomOpen]);
 
   const bgType = config.backgroundStyle?.type || 'color';
-  const bgValue = config.backgroundStyle?.value || '#11100f';
-  const resolvedColor = bgType === 'color' ? resolveEditorialBg(bgValue, '#11100f') : '#11100f';
-  const theme = getContrastTheme(bgType === 'color' ? resolvedColor : '#11100f');
+  const bgValue = config.backgroundStyle?.value || '#121413';
+  const resolvedColor = bgType === 'color' ? resolveEditorialBg(bgValue, '#121413') : '#121413';
+  const theme = getContrastTheme(bgType === 'color' ? resolvedColor : '#121413');
 
   const sectionStyle = useMemo(() => {
-    if (bgType === 'gradient') return { background: bgValue, color: '#f5f5f5' };
+    if (bgType === 'gradient') return { background: bgValue, color: '#f3f1eb' };
     if (bgType === 'image') {
       return {
-        backgroundImage: `linear-gradient(to bottom, rgba(11,10,9,0.78), rgba(11,10,9,0.92)), url("${optimizePhotographyUrl(bgValue, 1800)}")`,
+        backgroundImage: `linear-gradient(to bottom, rgba(13,14,13,0.8), rgba(13,14,13,0.94)), url("${optimizePhotographyUrl(bgValue, 1800)}")`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        color: '#f5f5f5',
+        color: '#f3f1eb',
       };
     }
     return { backgroundColor: resolvedColor, color: theme.textPrimary };
@@ -113,17 +117,22 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
   }
 
   const rawTitle = (config.sectionTitle || 'Fotos Físicas de Colección').trim();
-  const titleWords = rawTitle.split(/\s+/);
-  const titleFirst = titleWords.slice(0, 2).join(' ');
-  const titleRest = titleWords.slice(2).join(' ');
-
   const featured = filtered[0] || null;
   const wall = filtered.slice(1);
 
-  const openDrawer = (item: PhysicalPhotoItem) => {
+  const cleanTitle = (t: string) => t.replace(/^["'“”]+|["'“”]+$/g, '');
+
+  const openDrawer = (item: PhysicalPhotoItem, triggerEl?: HTMLElement | null) => {
+    lastTriggerRef.current = triggerEl || (document.activeElement as HTMLElement | null);
     setSelected(item);
     setQty(1);
     setZoomOpen(false);
+  };
+
+  const closeDrawer = () => {
+    setSelected(null);
+    setZoomOpen(false);
+    window.setTimeout(() => lastTriggerRef.current?.focus(), 20);
   };
 
   const buildWhatsAppLink = (photo: PhysicalPhotoItem, quantity: number) => {
@@ -138,7 +147,7 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
 
   const handleDelete = async (photo: PhysicalPhotoItem, e: Event) => {
     e.stopPropagation();
-    if (!confirm(`¿Eliminar "${photo.title}" de la tienda física?`)) return;
+    if (!confirm(`¿Eliminar “${photo.title}” de la tienda física?`)) return;
     try {
       await apiFetch(`/physical-photos/${encodeURIComponent(photo.id)}`, { method: 'DELETE' });
       setPhotos(prev => prev.filter(p => p.id !== photo.id));
@@ -148,159 +157,152 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
     }
   };
 
-  const cleanTitle = (t: string) => t.replace(/^["'“”]+|["'“”]+$/g, '');
+  const mountClass = theme.isLight ? 'archival-mount-light' : 'archival-mount';
 
   return (
     <section
       id="physical-store"
-      class="w-full py-24 sm:py-32 lg:py-40 relative overflow-x-clip transition-colors duration-500"
+      class="w-full py-20 sm:py-28 lg:py-36 relative transition-colors duration-500"
       style={sectionStyle}
     >
-      {/* Warm top spotlight on darkroom bg */}
-      {!theme.isLight && (
-        <div
-          class="absolute inset-x-0 top-0 h-80 pointer-events-none"
-          style="background: radial-gradient(ellipse at 50% 0%, rgba(200,125,75,0.12) 0%, transparent 70%);"
-          aria-hidden="true"
-        />
-      )}
-
-      <div class="relative z-10 max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="relative z-10 max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12">
         {config.isVisible === false && isAdmin && (
-          <div class="mb-8 px-4 py-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="mb-8 px-4 py-3 bg-amber-500/15 text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3">
             <span><strong>Borrador / Oculto al público:</strong> Solo vos podés ver la sección Obras Físicas.</span>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('juli:admin-toggle-physical-visibility', { detail: true }))}
-              class="px-3 py-1.5 bg-amber-400 text-[#0b0a09] font-semibold uppercase tracking-wider cursor-pointer"
+              class="px-3.5 min-h-[40px] bg-amber-400 text-[#0d0e0d] font-semibold uppercase tracking-wider cursor-pointer"
             >
               Publicar Sección
             </button>
           </div>
         )}
 
-        {/* Header Bar */}
+        {/* Section Header + Filter Switcher */}
         <div
-          class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-14 sm:mb-20"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-10 sm:pb-14 mb-12 sm:mb-16 border-b"
           style={{ borderColor: theme.borderColor }}
         >
-          <span class="font-mono-meta text-[#c87d4b]">04 / Colección Fine Art · Venta Directa</span>
-          <div class="flex items-center gap-4">
-            <span class="hidden sm:inline font-mono-meta" style={{ color: theme.textMuted }}>
-              Compra Directa por WhatsApp
-            </span>
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="editorial-title" style={{ fontSize: 'var(--text-display)', color: theme.textPrimary }}>
+              {rawTitle}
+            </h2>
+            <p class="text-base font-light leading-relaxed max-w-[58ch]" style={{ color: theme.textSecondary }}>
+              {config.sectionSubtitle}
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-wrap items-center justify-between lg:justify-end gap-4">
+            <div
+              class="inline-flex items-center p-1"
+              style={{ backgroundColor: theme.surfaceTonal }}
+              role="group"
+              aria-label="Filtrar ediciones físicas"
+            >
+              <button
+                type="button"
+                aria-pressed={filter === 'all'}
+                onClick={() => setFilter('all')}
+                class={`min-h-[40px] px-4 text-xs uppercase tracking-[0.14em] font-medium transition-colors duration-200 cursor-pointer tabular-nums ${
+                  filter === 'all'
+                    ? theme.isLight
+                      ? 'bg-[#141514] text-[#f4f2ec]'
+                      : 'bg-[#f3f1eb] text-[#0d0e0d]'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Todas ({visiblePhotos.length})
+              </button>
+              <button
+                type="button"
+                aria-pressed={filter === 'available'}
+                onClick={() => setFilter('available')}
+                class={`min-h-[40px] px-4 text-xs uppercase tracking-[0.14em] font-medium transition-colors duration-200 cursor-pointer tabular-nums ${
+                  filter === 'available'
+                    ? theme.isLight
+                      ? 'bg-[#141514] text-[#f4f2ec]'
+                      : 'bg-[#f3f1eb] text-[#0d0e0d]'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Disponibles ({availableCount})
+              </button>
+            </div>
+
             {isAdmin && (
               <div class="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('juli:admin-open-physical-config', { detail: config }))}
-                  class="px-3.5 py-2 bg-white text-neutral-900 text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  class="px-3.5 min-h-[40px] bg-white text-neutral-900 text-xs font-semibold uppercase tracking-wider cursor-pointer"
                 >
-                  Configurar Tienda
+                  Configurar
                 </button>
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('juli:admin-open-physical-photo', { detail: null }))}
-                  class="px-3.5 py-2 bg-[#c87d4b] hover:bg-[#dfa074] text-[#0b0a09] text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  class="px-3.5 min-h-[40px] bg-[#cc9b6a] hover:bg-[#ddb284] text-[#0d0e0d] text-xs font-semibold uppercase tracking-wider cursor-pointer"
                 >
-                  + Agregar Obra
+                  + Obra
                 </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Title & Subtitle */}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 sm:mb-16">
-          <div class="lg:col-span-7">
-            <h2 class="editorial-title" style={{ fontSize: 'var(--text-display)', color: theme.textPrimary }}>
-              {titleFirst}
-              {titleRest && <span class="italic font-light"> {titleRest}</span>}
-            </h2>
-          </div>
-          <div class="lg:col-span-5 lg:text-right">
-            <p class="text-sm sm:text-base font-light leading-relaxed lg:ml-auto max-w-md" style={{ color: theme.textSecondary }}>
-              {config.sectionSubtitle}
-            </p>
-          </div>
-        </div>
-
-        {/* Filter Bar */}
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 border-y py-4 mb-14 sm:mb-20"
-          style={{ borderColor: theme.borderColor }}
-        >
-          <div class="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => setFilter('all')}
-              class={`font-mono-meta py-1 border-b transition cursor-pointer ${
-                filter === 'all' ? 'border-[#c87d4b] opacity-100' : 'border-transparent opacity-55 hover:opacity-100'
-              }`}
-            >
-              Todas ({visiblePhotos.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('available')}
-              class={`font-mono-meta py-1 border-b transition cursor-pointer ${
-                filter === 'available' ? 'border-[#c87d4b] opacity-100' : 'border-transparent opacity-55 hover:opacity-100'
-              }`}
-            >
-              Disponibles ({availableCount})
-            </button>
-          </div>
-          <span class="font-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: theme.textMuted }}>
-            Embalaje de conservación · Envíos coordinados
-          </span>
-        </div>
-
         {filtered.length === 0 ? (
-          <div class="py-20 text-center border" style={{ borderColor: theme.borderColor }}>
-            <p class="font-display text-2xl italic opacity-65">No hay obras disponibles en esta vista.</p>
+          <div class="py-16 text-center border-y" style={{ borderColor: theme.borderColor }}>
+            <p class="font-display text-2xl italic opacity-75">No hay obras disponibles en esta vista.</p>
           </div>
         ) : (
-          <>
-            {/* Featured Spotlight */}
+          <div class="space-y-16 sm:space-y-24">
+            {/* Lead Collector's Plate */}
             {featured && (
-              <div
-                onClick={() => openDrawer(featured)}
-                data-cursor="ADQUIRIR"
-                class="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-20 sm:mb-28 cursor-pointer"
-              >
-                <div class="lg:col-span-7 relative bg-[#171513] p-6 sm:p-10 lg:p-12 border border-[#f2ede4]/10 flex items-center justify-center min-h-[340px] sm:min-h-[480px]">
-                  <img
-                    src={optimizePhotographyUrl(featured.imageUrl, 1200)}
-                    alt={featured.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="max-h-[460px] w-auto object-contain shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
-                  />
+              <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative">
+                <div class="lg:col-span-7 relative">
+                  <button
+                    type="button"
+                    onClick={e => openDrawer(featured, e.currentTarget)}
+                    aria-label={`Ver detalles y adquirir ${cleanTitle(featured.title)}`}
+                    class={`group w-full ${mountClass} min-h-[300px] sm:min-h-[440px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#cc9b6a] focus-visible:outline-offset-4`}
+                  >
+                    <img
+                      src={optimizePhotographyUrl(featured.imageUrl, 1200)}
+                      width="1000"
+                      height="680"
+                      alt={cleanTitle(featured.title)}
+                      loading="lazy"
+                      decoding="async"
+                      class="max-h-[440px] w-auto max-w-full object-contain archival-print-shadow transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                    />
+                  </button>
+
                   {featured.isSoldOut && (
-                    <span class="absolute top-4 left-4 px-3 py-1 bg-[#0b0a09]/90 border border-[#f2ede4]/20 font-mono text-[10px] uppercase tracking-[0.16em] text-[#c7bfb3]">
+                    <span class="absolute top-4 left-4 px-3 py-1 bg-[#0d0e0d]/90 text-[11px] uppercase tracking-[0.14em] text-[#c4c1b8]">
                       Agotada
                     </span>
                   )}
                   {!featured.isActive && isAdmin && (
-                    <span class="absolute top-4 left-4 px-3 py-1 bg-amber-400 text-[#0b0a09] font-mono text-[10px] font-bold uppercase">
+                    <span class="absolute top-4 left-4 px-3 py-1 bg-amber-400 text-[#0d0e0d] text-[11px] font-semibold uppercase">
                       Oculta
                     </span>
                   )}
                   {isAdmin && (
-                    <div class="absolute top-4 right-4 flex gap-2" onClick={e => e.stopPropagation()}>
+                    <div class="absolute top-4 right-4 flex gap-2">
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('juli:admin-open-physical-photo', { detail: featured }))}
-                        class="w-9 h-9 bg-[#0b0a09]/85 hover:bg-[#c87d4b] text-white hover:text-[#0b0a09] flex items-center justify-center cursor-pointer"
-                        title="Editar obra"
+                        class="w-10 h-10 bg-[#0d0e0d]/85 hover:bg-[#cc9b6a] text-white hover:text-[#0d0e0d] flex items-center justify-center cursor-pointer"
+                        aria-label="Editar obra destacada"
                       >
                         ✎
                       </button>
                       <button
                         type="button"
                         onClick={e => handleDelete(featured, e)}
-                        class="w-9 h-9 bg-[#0b0a09]/85 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
-                        title="Eliminar obra"
+                        class="w-10 h-10 bg-[#0d0e0d]/85 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                        aria-label="Eliminar obra destacada"
                       >
                         ✕
                       </button>
@@ -309,16 +311,25 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
                 </div>
 
                 <div class="lg:col-span-5 space-y-6">
-                  <span class="font-mono-meta text-[#c87d4b] block">Obra Destacada · Ed. 01</span>
-                  <h3 class="font-display text-3xl sm:text-4xl lg:text-5xl italic font-light leading-tight">
-                    {cleanTitle(featured.title)}
-                  </h3>
+                  <div class="space-y-2">
+                    <p class="meta-label" style={{ color: theme.accent }}>Edición destacada</p>
+                    <h3 class="font-display text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.08]">
+                      {cleanTitle(featured.title)}
+                    </h3>
+                    <p class="font-display text-2xl sm:text-3xl tabular-nums" style={{ color: theme.accent }}>
+                      {formatPrice(featured.price, featured.currency)}
+                    </p>
+                  </div>
 
                   {featured.customAttributes?.length > 0 && (
                     <dl class="border-t divide-y" style={{ borderColor: theme.borderColor }}>
                       {featured.customAttributes.map((attr, idx) => (
-                        <div key={idx} class="py-3 flex items-baseline justify-between gap-4 text-xs sm:text-sm" style={{ borderColor: theme.borderColor }}>
-                          <dt class="font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: theme.textMuted }}>
+                        <div
+                          key={idx}
+                          class="py-3 flex items-baseline justify-between gap-4 text-sm"
+                          style={{ borderColor: theme.borderColor }}
+                        >
+                          <dt class="text-xs uppercase tracking-[0.12em]" style={{ color: theme.textMuted }}>
                             {attr.label}
                           </dt>
                           <dd class="font-light text-right">{attr.value}</dd>
@@ -327,57 +338,71 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
                     </dl>
                   )}
 
-                  <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
-                    <span class="font-display text-3xl sm:text-4xl font-light">
-                      {formatPrice(featured.price, featured.currency)}
-                    </span>
-                    <span class="inline-flex items-center gap-3 px-6 py-3.5 bg-[#c87d4b] group-hover:bg-[#dfa074] text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.18em] transition">
-                      {featured.isSoldOut ? 'Consultar Tirada' : 'Adquirir Obra →'}
-                    </span>
+                  <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <a
+                      href={buildWhatsAppLink(featured, 1)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-accent"
+                    >
+                      <span>{featured.isSoldOut ? 'Consultar tirada' : 'Comprar por WhatsApp'}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={e => openDrawer(featured, e.currentTarget)}
+                      class={`${theme.isLight ? 'btn-tonal-light' : 'btn-tonal-dark'} cursor-pointer`}
+                    >
+                      Ver ficha técnica
+                    </button>
                   </div>
                 </div>
-              </div>
+              </article>
             )}
 
-            {/* Staggered 3-Col Print Wall */}
+            {/* Curated Print Wall (2-col balanced gallery hang for remaining editions) */}
             {wall.length > 0 && (
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14 items-start">
-                {wall.map((photo, idx) => (
-                  <article
-                    key={photo.id}
-                    onClick={() => openDrawer(photo)}
-                    data-cursor="ADQUIRIR"
-                    class={`group cursor-pointer space-y-4 ${idx % 3 === 1 ? 'lg:mt-14' : ''}`}
-                  >
-                    <div class="relative aspect-[4/5] bg-[#171513] p-5 sm:p-7 border border-[#f2ede4]/10 flex items-center justify-center overflow-hidden">
-                      <img
-                        src={optimizePhotographyUrl(photo.imageUrl, 800)}
-                        alt={photo.title}
-                        loading="lazy"
-                        decoding="async"
-                        class="max-h-full max-w-full object-contain shadow-xl transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                      <span class="absolute bottom-3 left-4 font-mono text-[10px] tracking-[0.16em] text-[#8f877b]">
-                        ED. {String(idx + 2).padStart(2, '0')}
-                      </span>
+              <div class={`grid grid-cols-1 sm:grid-cols-2 ${wall.length >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-8 lg:gap-10 items-start`}>
+                {wall.map(photo => (
+                  <article key={photo.id} class="relative flex flex-col gap-4">
+                    <div class="relative">
+                      <button
+                        type="button"
+                        onClick={e => openDrawer(photo, e.currentTarget)}
+                        aria-label={`Ver detalles de ${cleanTitle(photo.title)}`}
+                        class={`group w-full aspect-[4/3] ${mountClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-[#cc9b6a] focus-visible:outline-offset-4`}
+                      >
+                        <img
+                          src={optimizePhotographyUrl(photo.imageUrl, 900)}
+                          width="800"
+                          height="600"
+                          alt={cleanTitle(photo.title)}
+                          loading="lazy"
+                          decoding="async"
+                          class="max-h-full max-w-full object-contain archival-print-shadow transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                        />
+                      </button>
+
                       {photo.isSoldOut && (
-                        <span class="absolute top-3 left-3 px-2.5 py-1 bg-[#0b0a09]/90 font-mono text-[9px] uppercase tracking-wider text-[#c7bfb3]">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 bg-[#0d0e0d]/90 text-[10px] uppercase tracking-[0.14em] text-[#c4c1b8]">
                           Agotada
                         </span>
                       )}
                       {isAdmin && (
-                        <div class="absolute top-3 right-3 flex gap-1.5" onClick={e => e.stopPropagation()}>
+                        <div class="absolute top-3 right-3 flex gap-1.5">
                           <button
                             type="button"
                             onClick={() => window.dispatchEvent(new CustomEvent('juli:admin-open-physical-photo', { detail: photo }))}
-                            class="w-8 h-8 bg-[#0b0a09]/85 hover:bg-[#c87d4b] text-white hover:text-[#0b0a09] text-xs cursor-pointer"
+                            class="w-9 h-9 bg-[#0d0e0d]/85 hover:bg-[#cc9b6a] text-white hover:text-[#0d0e0d] text-xs cursor-pointer"
+                            aria-label={`Editar ${cleanTitle(photo.title)}`}
                           >
                             ✎
                           </button>
                           <button
                             type="button"
                             onClick={e => handleDelete(photo, e)}
-                            class="w-8 h-8 bg-[#0b0a09]/85 hover:bg-rose-600 text-white text-xs cursor-pointer"
+                            class="w-9 h-9 bg-[#0d0e0d]/85 hover:bg-rose-600 text-white text-xs cursor-pointer"
+                            aria-label={`Eliminar ${cleanTitle(photo.title)}`}
                           >
                             ✕
                           </button>
@@ -385,29 +410,47 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
                       )}
                     </div>
 
-                    <div class="space-y-1.5 pt-1 border-t" style={{ borderColor: theme.borderColor }}>
-                      <div class="flex items-baseline justify-between gap-3 pt-2">
-                        <h3 class="font-display text-2xl font-light group-hover:italic transition">
+                    <div class="pt-3 border-t space-y-2" style={{ borderColor: theme.borderColor }}>
+                      <div class="flex items-baseline justify-between gap-3">
+                        <h3 class="font-display text-2xl leading-snug">
                           {cleanTitle(photo.title)}
                         </h3>
-                        <span class="font-mono text-xs text-[#c87d4b] shrink-0">
+                        <span class="text-sm font-medium tabular-nums shrink-0" style={{ color: theme.accent }}>
                           {formatPrice(photo.price, photo.currency)}
                         </span>
                       </div>
+
                       {photo.customAttributes?.length > 0 && (
                         <p class="text-xs font-light truncate" style={{ color: theme.textMuted }}>
                           {photo.customAttributes.slice(0, 2).map(a => a.value).join(' · ')}
                         </p>
                       )}
-                      <span class="inline-block font-mono text-[10px] uppercase tracking-[0.16em] opacity-70 group-hover:opacity-100 group-hover:text-[#c87d4b] pt-1 transition">
-                        Ver obra &amp; adquirir →
-                      </span>
+
+                      <div class="pt-2 flex items-center justify-between gap-4">
+                        <button
+                          type="button"
+                          onClick={e => openDrawer(photo, e.currentTarget)}
+                          class="editorial-link min-h-[44px] text-xs uppercase tracking-[0.14em] cursor-pointer"
+                          style={{ color: theme.textPrimary }}
+                        >
+                          Ficha y compra →
+                        </button>
+                        <a
+                          href={buildWhatsAppLink(photo, 1)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="editorial-link min-h-[44px] text-xs uppercase tracking-[0.14em]"
+                          style={{ color: theme.accent }}
+                        >
+                          WhatsApp ↗
+                        </a>
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 
@@ -416,99 +459,103 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={selected.title}
-          data-lenis-prevent
-          onClick={() => setSelected(null)}
-          class="fixed inset-0 z-[9990] bg-black/75 backdrop-blur-sm flex items-end md:items-stretch md:justify-end"
+          aria-label={cleanTitle(selected.title)}
+          onClick={closeDrawer}
+          class="fixed inset-0 z-[9990] bg-black/78 backdrop-blur-sm flex items-end md:items-stretch md:justify-end"
         >
           <div
             onClick={e => e.stopPropagation()}
             onTouchStart={e => { touchStartY.current = e.touches[0].clientY; }}
             onTouchEnd={e => {
               if (touchStartY.current != null && e.changedTouches[0].clientY - touchStartY.current > 80) {
-                setSelected(null);
+                closeDrawer();
               }
               touchStartY.current = null;
             }}
-            class="w-full md:max-w-[540px] max-h-[92svh] md:max-h-full bg-[#11100f] text-[#f2ede4] border-t md:border-t-0 md:border-l border-[#f2ede4]/15 overflow-y-auto flex flex-col"
+            style={{ overscrollBehavior: 'contain' }}
+            class="w-full md:max-w-[540px] max-h-[92dvh] md:max-h-full bg-[#121413] text-[#f3f1eb] overflow-y-auto flex flex-col shadow-2xl"
           >
             {/* Mobile Drag Handle */}
             <div class="md:hidden flex justify-center pt-3 pb-1">
-              <span class="w-10 h-1 rounded-full bg-[#f2ede4]/25" />
+              <span class="w-10 h-1 rounded-full bg-[#f3f1eb]/25" />
             </div>
 
-            <div class="px-6 py-4 border-b border-[#f2ede4]/12 flex items-center justify-between">
-              <span class="font-mono-meta text-[#c87d4b]">Edición Fine Art</span>
+            <div class="px-6 py-4 border-b border-[#f3f1eb]/10 flex items-center justify-between">
+              <span class="meta-label text-[#cc9b6a]">Edición Fine Art</span>
               <button
+                ref={closeDrawerBtnRef}
                 type="button"
-                onClick={() => setSelected(null)}
-                class="touch-target-48 text-[#c7bfb3] hover:text-white cursor-pointer"
-                aria-label="Cerrar detalle"
+                onClick={closeDrawer}
+                class="touch-target-48 text-[#c4c1b8] hover:text-[#f3f1eb] cursor-pointer"
+                aria-label="Cerrar detalle de obra"
               >
-                ✕
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
             <div class="p-6 space-y-6 flex-1">
-              {/* Artwork Mount */}
-              <div class="relative bg-[#171513] p-6 border border-[#f2ede4]/10 flex items-center justify-center min-h-[260px]">
+              {/* Artwork Archival Mount */}
+              <div class="relative archival-mount min-h-[250px]">
                 <img
                   src={optimizePhotographyUrl(selected.imageUrl, 1200)}
-                  alt={selected.title}
-                  class="max-h-[340px] w-auto object-contain shadow-xl"
+                  alt={cleanTitle(selected.title)}
+                  class="max-h-[340px] w-auto max-w-full object-contain archival-print-shadow"
                 />
                 <button
                   type="button"
                   onClick={() => setZoomOpen(true)}
-                  class="absolute bottom-3 right-3 px-3 py-1.5 bg-[#0b0a09]/85 hover:bg-[#c87d4b] text-[#f2ede4] hover:text-[#0b0a09] font-mono text-[10px] uppercase tracking-[0.14em] transition cursor-pointer"
+                  class="absolute bottom-3 right-3 px-3.5 min-h-[40px] bg-[#0d0e0d]/85 hover:bg-[#cc9b6a] text-[#f3f1eb] hover:text-[#0d0e0d] text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer"
                 >
                   Ampliar ↗
                 </button>
               </div>
 
               <div>
-                <h3 class="font-display text-3xl sm:text-4xl italic font-light">{cleanTitle(selected.title)}</h3>
-                <p class="font-display text-2xl sm:text-3xl text-[#c87d4b] mt-2">
+                <h3 class="font-display text-3xl sm:text-4xl">{cleanTitle(selected.title)}</h3>
+                <p class="font-display text-2xl sm:text-3xl text-[#cc9b6a] mt-2 tabular-nums">
                   {formatPrice(selected.price * qty, selected.currency)}
                   {qty > 1 && (
-                    <span class="text-xs font-mono text-[#8f877b] ml-2">
+                    <span class="text-xs font-sans text-[#99968d] ml-2">
                       ({qty} × {formatPrice(selected.price, selected.currency)})
                     </span>
                   )}
                 </p>
               </div>
 
-              {/* Technical Specs */}
               {selected.customAttributes?.length > 0 && (
-                <dl class="border-t border-[#f2ede4]/12 divide-y divide-[#f2ede4]/12">
+                <dl class="border-t border-[#f3f1eb]/10 divide-y divide-[#f3f1eb]/10">
                   {selected.customAttributes.map((attr, idx) => (
-                    <div key={idx} class="py-3 flex items-baseline justify-between gap-4 text-xs sm:text-sm">
-                      <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8f877b]">{attr.label}</dt>
+                    <div key={idx} class="py-3 flex items-baseline justify-between gap-4 text-sm">
+                      <dt class="text-xs uppercase tracking-[0.12em] text-[#99968d]">{attr.label}</dt>
                       <dd class="font-light text-right">{attr.value}</dd>
                     </div>
                   ))}
                 </dl>
               )}
 
-              {/* Quantity Stepper (1-2) */}
+              {/* Quantity Stepper (44px+ borderless tonal controls) */}
               {!selected.isSoldOut && (
-                <div class="flex items-center justify-between border border-[#f2ede4]/15 px-4 py-3">
-                  <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c7bfb3]">Cantidad</span>
-                  <div class="flex items-center gap-4">
+                <div class="flex items-center justify-between bg-[#f3f1eb]/5 px-4 py-2.5">
+                  <span class="text-xs uppercase tracking-[0.14em] text-[#c4c1b8]">Cantidad</span>
+                  <div class="flex items-center gap-3">
                     <button
                       type="button"
                       disabled={qty <= 1}
                       onClick={() => setQty(q => Math.max(1, q - 1))}
-                      class="w-8 h-8 border border-[#f2ede4]/25 disabled:opacity-30 cursor-pointer"
+                      aria-label="Disminuir cantidad"
+                      class="w-11 h-11 bg-[#f3f1eb]/8 hover:bg-[#f3f1eb]/16 disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       −
                     </button>
-                    <span class="font-mono text-sm w-4 text-center">{qty}</span>
+                    <span class="text-sm font-medium w-6 text-center tabular-nums">{qty}</span>
                     <button
                       type="button"
                       disabled={qty >= 2}
                       onClick={() => setQty(q => Math.min(2, q + 1))}
-                      class="w-8 h-8 border border-[#f2ede4]/25 disabled:opacity-30 cursor-pointer"
+                      aria-label="Aumentar cantidad"
+                      class="w-11 h-11 bg-[#f3f1eb]/8 hover:bg-[#f3f1eb]/16 disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       +
                     </button>
@@ -516,19 +563,19 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
                 </div>
               )}
 
-              <p class="text-xs text-[#8f877b] leading-relaxed">
-                Cada obra se embala con protección libre de ácido y se coordina entrega en Mar del Plata o envío asegurado a todo el país.
+              <p class="text-xs text-[#99968d] leading-relaxed">
+                Cada copia se prepara con embalaje de conservación libre de ácido y se coordina retiro en Mar del Plata o envío asegurado a todo el país.
               </p>
 
-              {/* Direct WhatsApp Purchase CTA */}
-              <div class="space-y-3 pt-2">
+              <div class="pt-1">
                 <a
                   href={buildWhatsAppLink(selected, qty)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="w-full py-4 bg-[#c87d4b] hover:bg-[#dfa074] text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition"
+                  class="btn-accent w-full"
                 >
-                  <span>{selected.isSoldOut ? 'Consultar disponibilidad por WhatsApp ↗' : 'Comprar por WhatsApp ↗'}</span>
+                  <span>{selected.isSoldOut ? 'Consultar disponibilidad por WhatsApp' : 'Comprar por WhatsApp'}</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
@@ -541,22 +588,24 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={`Vista ampliada de ${cleanTitle(selected.title)}`}
           onClick={() => setZoomOpen(false)}
-          class="fixed inset-0 z-[10000] bg-[#060505]/98 flex items-center justify-center p-4 sm:p-8"
+          style={{ overscrollBehavior: 'contain' }}
+          class="fixed inset-0 z-[10000] bg-[#070807]/98 flex items-center justify-center p-4 sm:p-8"
         >
           <button
             type="button"
             onClick={() => setZoomOpen(false)}
-            class="fixed top-5 right-5 w-11 h-11 bg-[#141210] border border-[#f2ede4]/20 text-[#f2ede4] cursor-pointer"
+            class="fixed top-5 right-5 w-11 h-11 bg-[#f3f1eb]/10 hover:bg-[#cc9b6a] text-[#f3f1eb] hover:text-[#0d0e0d] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Cerrar ampliación"
           >
             ✕
           </button>
           <img
             src={optimizePhotographyUrl(selected.imageUrl, 2200)}
-            alt={selected.title}
+            alt={cleanTitle(selected.title)}
             onClick={e => e.stopPropagation()}
-            class="max-h-[90vh] max-w-[92vw] object-contain"
+            class="max-h-[90dvh] max-w-[92vw] object-contain"
           />
         </div>
       )}

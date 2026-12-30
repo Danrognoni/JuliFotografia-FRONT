@@ -1,6 +1,6 @@
 ---
 import type { Album, SiteContent } from '../lib/types';
-import { getContrastTheme, optimizePhotographyUrl, resolveEditorialBg } from '../lib/color-contrast';
+import { buildSrcSet, getContrastTheme, optimizePhotographyUrl, resolveEditorialBg } from '../lib/color-contrast';
 
 interface Props {
   siteContent: SiteContent;
@@ -8,111 +8,72 @@ interface Props {
 }
 
 const { siteContent, albums } = Astro.props;
-const resolvedBg = resolveEditorialBg(siteContent.portfolioBgColor, '#f2ede4');
+const resolvedBg = resolveEditorialBg(siteContent.portfolioBgColor, '#f4f2ec');
 const theme = getContrastTheme(resolvedBg);
-
 const rawTitle = (siteContent.portfolioTitle || 'Portfolio fotográfico').trim();
-const titleWords = rawTitle.split(/\s+/);
-const titleFirst = titleWords[0] || rawTitle;
-const titleSecond = titleWords.slice(1).join(' ');
 
-function getSlotClasses(index: number): string {
-  switch (index % 6) {
-    case 0:
-      return 'md:col-span-7 lg:col-span-7';
-    case 1:
-      return 'w-[86%] ml-auto md:w-full md:ml-0 md:col-span-5 lg:col-span-4 lg:col-start-9 md:mt-16 lg:mt-28';
-    case 2:
-      return 'w-[88%] md:w-full md:col-span-5 lg:col-span-4 lg:col-start-2 lg:-mt-14';
-    case 3:
-      return 'md:col-span-7 lg:col-span-6 lg:col-start-7 md:mt-8 lg:mt-12';
-    case 4:
-      return 'md:col-span-6 lg:col-span-6 md:mt-4';
-    default:
-      return 'w-[88%] ml-auto md:w-full md:ml-0 md:col-span-6 lg:col-span-5 lg:col-start-8 md:mt-12 lg:mt-24';
-  }
-}
-
-function getAspectClass(index: number): string {
-  switch (index % 6) {
-    case 0:
-      return 'aspect-[16/10]';
-    case 1:
-      return 'aspect-[3/4]';
-    case 2:
-      return 'aspect-[4/5]';
-    case 3:
-      return 'aspect-[4/3]';
-    case 4:
-      return 'aspect-[16/10]';
-    default:
-      return 'aspect-[4/5]';
-  }
-}
+const leadAlbum = albums[0] || null;
+const pairAlbums = albums.slice(1, 3);
+const featureAlbum = albums[3] || null;
+const extraAlbums = albums.slice(4);
+const totalPhotos = albums.reduce((sum, a) => sum + (a.photos?.length || a.count || 0), 0);
 ---
 <section
   id="portfolio"
-  class="w-full py-24 sm:py-32 lg:py-40 relative overflow-x-clip transition-colors duration-500"
+  class="w-full py-20 sm:py-28 lg:py-36 relative transition-colors duration-500"
   style={`background-color:${resolvedBg};color:${theme.textPrimary};`}
 >
-  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
-    <!-- Chapter Index Hairline Bar -->
+  <div class="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12">
+    <!-- Editorial Section Header + View Switcher -->
     <div
-      class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-12 sm:mb-16"
+      class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-10 sm:pb-14 mb-12 sm:mb-16 border-b"
       style={`border-color:${theme.borderColor};`}
     >
-      <div class="flex items-center gap-4">
-        <span class="font-mono-meta text-[#c87d4b]">02 / Archivo &amp; Series</span>
-        <span class="hidden sm:inline font-mono-meta" style={`color:${theme.textMuted};`}>
-          {albums.length} Colecciones Curadas
-        </span>
-      </div>
-
-      <!-- Public View Mode Switcher (Exposición vs Índice) -->
-      <div class="flex items-center gap-6" role="tablist" aria-label="Modo de visualización del portfolio">
-        <button
-          type="button"
-          role="tab"
-          data-portfolio-tab="exhibition"
-          aria-selected="true"
-          class="font-mono-meta py-2 min-h-[44px] border-b border-[#c87d4b] opacity-100 transition-colors cursor-pointer"
-        >
-          Exposición
-        </button>
-        <button
-          type="button"
-          role="tab"
-          data-portfolio-tab="index"
-          aria-selected="false"
-          class="font-mono-meta py-2 min-h-[44px] border-b border-transparent opacity-50 hover:opacity-90 transition-colors cursor-pointer"
-        >
-          Índice ({albums.length})
-        </button>
-      </div>
-    </div>
-
-    <!-- Editorial Header + Admin Toolbar Slot -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 sm:mb-24">
-      <div class="lg:col-span-8">
+      <div class="lg:col-span-7 space-y-3">
         <h2
-          data-reveal="fade-up"
+          data-reveal
           class="editorial-title"
           style={`font-size: var(--text-display); color:${theme.textPrimary};`}
         >
-          {titleFirst}
-          {titleSecond && <span class="italic font-light"> {titleSecond}</span>}
+          {rawTitle}
         </h2>
+        <p class="text-base font-light leading-relaxed max-w-[58ch]" style={`color:${theme.textSecondary};`}>
+          Cuatro recorridos curados entre el paisaje argentino, la geometría arquitectónica, la fotografía de producto y el retrato editorial.
+        </p>
       </div>
 
-      <div class="lg:col-span-4 flex flex-col lg:items-end gap-4">
-        <p
-          data-reveal="fade-up"
-          data-reveal-delay="100"
-          class="text-sm sm:text-base font-light leading-relaxed lg:text-right max-w-sm"
-          style={`color:${theme.textSecondary};`}
+      <div class="lg:col-span-5 flex flex-wrap items-center justify-between lg:justify-end gap-4">
+        <span class="meta-label tabular-nums" style={`color:${theme.textMuted};`}>
+          {albums.length} series · {totalPhotos} fotografías
+        </span>
+
+        <!-- Borderless Tonal View Switcher -->
+        <div
+          class="inline-flex items-center p-1"
+          style={`background-color:${theme.surfaceTonal};`}
+          role="tablist"
+          aria-label="Modo de visualización del portfolio"
         >
-          Recorrido por series documentales, arquitectura, moda editorial, retratos y exploración visual libre.
-        </p>
+          <button
+            type="button"
+            role="tab"
+            data-portfolio-tab="exhibition"
+            aria-selected="true"
+            class="min-h-[40px] px-4 text-xs uppercase tracking-[0.14em] font-medium transition-colors duration-200 cursor-pointer bg-[#141514] text-[#f4f2ec]"
+          >
+            Exposición
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-portfolio-tab="index"
+            aria-selected="false"
+            class="min-h-[40px] px-4 text-xs uppercase tracking-[0.14em] font-medium transition-colors duration-200 cursor-pointer opacity-70 hover:opacity-100"
+          >
+            Índice
+          </button>
+        </div>
+
         <div data-admin-slot="portfolio-toolbar" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </div>
@@ -120,102 +81,305 @@ function getAspectClass(index: number): string {
     <!-- Admin Canvas Editor Mount Slot (empty for normal visitors) -->
     <div data-admin-slot="portfolio-canvas"></div>
 
-    <!-- MODE 1: CURATED ASYMMETRIC EDITORIAL EXHIBITION -->
-    <div id="portfolio-exhibition-view">
+    <!-- MODE 1: CURATED MONOGRAPH EXHIBITION (Zero Repetitive Cards, Zero Empty Voids) -->
+    <div id="portfolio-exhibition-view" class="space-y-16 sm:space-y-24 lg:space-y-28">
       {albums.length === 0 ? (
-        <div class="py-24 text-center border-y" style={`border-color:${theme.borderColor};`}>
-          <p class="font-display text-2xl italic opacity-60">El archivo fotográfico se está preparando.</p>
+        <div class="py-20 text-center border-y" style={`border-color:${theme.borderColor};`}>
+          <p class="font-display text-2xl italic opacity-70">El archivo fotográfico se está preparando.</p>
         </div>
       ) : (
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-y-16 sm:gap-y-24 md:gap-x-8 lg:gap-x-10 items-start">
-          {albums.map((album, i) => {
-            const cover = optimizePhotographyUrl(
-              album.coverImageUrl || album.coverImage,
-              i % 6 === 0 || i % 6 === 3 ? 1200 : 900
-            );
-            const title = album.title || album.name;
-            const photoCount = album.photos?.length || album.count || 0;
+        <>
+          {/* SPREAD 1: Lead Monograph Feature with Real Mini-Diptych Peek */}
+          {leadAlbum && (() => {
+            const title = leadAlbum.title || leadAlbum.name;
+            const cover = optimizePhotographyUrl(leadAlbum.coverImageUrl || leadAlbum.coverImage, 1400);
+            const coverSrcSet = buildSrcSet(leadAlbum.coverImageUrl || leadAlbum.coverImage, [640, 1024, 1400]);
+            const count = leadAlbum.photos?.length || leadAlbum.count || 0;
+            const peekPhotos = (leadAlbum.photos || []).slice(0, 2);
             return (
               <article
-                data-reveal="curtain"
-                data-reveal-delay={String((i % 2) * 110)}
-                data-album-card={album.id}
-                class={`group relative ${getSlotClasses(i)}`}
+                data-reveal
+                data-reveal-kind="plate"
+                data-album-card={leadAlbum.id}
+                class="group relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch"
               >
                 <a
-                  href={`/album/${encodeURIComponent(album.id)}`}
-                  aria-label={`Explorar serie ${title}`}
-                  data-cursor="VER SERIE ↗"
-                  class="block focus-visible:outline-2 focus-visible:outline-[#c87d4b] focus-visible:outline-offset-4"
+                  href={`/album/${encodeURIComponent(leadAlbum.id)}`}
+                  aria-label={`Abrir serie ${title}`}
+                  class="lg:col-span-8 block photo-plate aspect-[16/10] sm:aspect-[16/10] focus-visible:outline-2 focus-visible:outline-[#cc9b6a] focus-visible:outline-offset-4"
                 >
-                  <div class={`relative w-full overflow-hidden bg-[#1a1816] editorial-frame ${getAspectClass(i)}`}>
-                    <img
-                      src={cover}
-                      alt={title}
-                      loading={i < 2 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      class="w-full h-full object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
-                    />
-                    <div class="absolute inset-0 bg-[#0b0a09]/0 group-hover:bg-[#0b0a09]/12 transition-colors duration-700 pointer-events-none"></div>
-                  </div>
+                  <img
+                    src={cover}
+                    srcset={coverSrcSet || undefined}
+                    sizes="(min-width: 1024px) 64vw, 100vw"
+                    width="1400"
+                    height="875"
+                    alt={title}
+                    loading="eager"
+                    decoding="async"
+                    class="w-full h-full object-cover"
+                  />
+                </a>
 
-                  <div
-                    class="mt-4 sm:mt-5 pt-3.5 border-t flex items-start justify-between gap-4 transition-colors duration-300"
-                    style={`border-color:${theme.borderColor};`}
-                  >
-                    <div class="min-w-0 space-y-1">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="font-mono text-[10px] tracking-[0.16em] text-[#c87d4b] whitespace-nowrap shrink-0">
-                          N° {String(i + 1).padStart(2, '0')}
-                        </span>
-                        {album.subtitle && (
-                          <span class="font-mono-meta truncate min-w-0" style={`color:${theme.textMuted};`}>
-                            {album.subtitle}
-                          </span>
-                        )}
-                      </div>
-                      <h3
-                        class="font-display text-2xl sm:text-3xl lg:text-[2.1rem] leading-[1.08] font-light group-hover:italic transition-all duration-300"
+                <div class="lg:col-span-4 flex flex-col justify-between gap-8">
+                  <div class="space-y-3">
+                    {leadAlbum.subtitle && (
+                      <p class="meta-label" style={`color:${theme.accent};`}>{leadAlbum.subtitle}</p>
+                    )}
+                    <h3 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.06]">
+                      <a
+                        href={`/album/${encodeURIComponent(leadAlbum.id)}`}
+                        class="hover:italic transition-opacity duration-200"
                         style={`color:${theme.textPrimary};`}
                       >
                         {title}
-                      </h3>
-                      {album.description && (
-                        <p class="text-xs sm:text-sm font-light line-clamp-2 max-w-md pt-0.5" style={`color:${theme.textSecondary};`}>
-                          {album.description}
-                        </p>
-                      )}
+                      </a>
+                    </h3>
+                    {leadAlbum.description && (
+                      <p class="text-sm sm:text-base font-light leading-relaxed" style={`color:${theme.textSecondary};`}>
+                        {leadAlbum.description}
+                      </p>
+                    )}
+                    <div class="pt-2 flex items-center justify-between gap-4">
+                      <span class="text-xs uppercase tracking-[0.14em] tabular-nums" style={`color:${theme.textMuted};`}>
+                        {count} obras
+                      </span>
+                      <a
+                        href={`/album/${encodeURIComponent(leadAlbum.id)}`}
+                        class="editorial-link text-xs uppercase tracking-[0.15em] font-medium py-2"
+                        style={`color:${theme.textPrimary};`}
+                      >
+                        <span>Ver serie completa</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
                     </div>
+                  </div>
 
-                    <div class="shrink-0 flex flex-col items-end gap-1.5 pt-0.5">
-                      {photoCount > 0 && (
-                        <span class="font-mono text-[10px] tracking-[0.14em] uppercase" style={`color:${theme.textMuted};`}>
-                          {photoCount} obras
-                        </span>
-                      )}
-                      <span class="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] opacity-65 group-hover:opacity-100 group-hover:text-[#c87d4b] transition-all duration-300">
-                        <span class="hidden sm:inline">Abrir</span>
-                        <span class="inline-block transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5">↗</span>
+                  {/* Two Real Secondary Frames from the Same Collection */}
+                  {peekPhotos.length > 0 && (
+                    <div class="grid grid-cols-2 gap-3 pt-4 border-t" style={`border-color:${theme.borderColor};`}>
+                      {peekPhotos.map((p, pIdx) => (
+                        <a
+                          href={`/album/${encodeURIComponent(leadAlbum.id)}`}
+                          aria-label={`Vista previa ${pIdx + 1} de ${title}`}
+                          class="block photo-plate aspect-[4/3]"
+                        >
+                          <img
+                            src={optimizePhotographyUrl(p.imageUrl, 560)}
+                            width="560"
+                            height="420"
+                            alt={`${title} — vista previa ${pIdx + 1}`}
+                            loading="lazy"
+                            decoding="async"
+                            class="w-full h-full object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div data-admin-album-actions={leadAlbum.id} class="absolute top-3 right-3 z-20 flex items-center gap-1.5"></div>
+              </article>
+            );
+          })()}
+
+          {/* SPREAD 2: Asymmetric Editorial Pair (Architecture & Product — Natural Contrast of Scales) */}
+          {pairAlbums.length > 0 && (
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-8 lg:gap-x-10 items-start">
+              {pairAlbums.map((album, idx) => {
+                const title = album.title || album.name;
+                const cover = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, idx === 0 ? 1100 : 960);
+                const count = album.photos?.length || album.count || 0;
+                const colSpan = idx === 0 ? 'md:col-span-7' : 'md:col-span-5 md:mt-14 lg:mt-20';
+                const aspect = idx === 0 ? 'aspect-[4/3] sm:aspect-[5/4]' : 'aspect-[3/4]';
+                return (
+                  <article
+                    data-reveal
+                    data-reveal-kind="plate"
+                    data-reveal-delay={String(idx * 100)}
+                    data-album-card={album.id}
+                    class={`group relative ${colSpan}`}
+                  >
+                    <a
+                      href={`/album/${encodeURIComponent(album.id)}`}
+                      aria-label={`Explorar serie ${title}`}
+                      class="block focus-visible:outline-2 focus-visible:outline-[#cc9b6a] focus-visible:outline-offset-4"
+                    >
+                      <div class={`photo-plate w-full ${aspect}`}>
+                        <img
+                          src={cover}
+                          width={idx === 0 ? '1100' : '900'}
+                          height={idx === 0 ? '880' : '1200'}
+                          alt={title}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      <div class="mt-4 pt-3.5 border-t flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+                        <div class="min-w-0 space-y-1">
+                          <h3 class="font-display text-2xl sm:text-3xl leading-tight" style={`color:${theme.textPrimary};`}>
+                            {title}
+                          </h3>
+                          {album.subtitle && (
+                            <p class="text-sm font-light truncate" style={`color:${theme.textSecondary};`}>
+                              {album.subtitle}
+                            </p>
+                          )}
+                        </div>
+                        <div class="shrink-0 flex items-center gap-3 text-xs uppercase tracking-[0.14em]" style={`color:${theme.textMuted};`}>
+                          <span class="tabular-nums">{count} obras</span>
+                          <span class="transition-transform duration-300 group-hover:translate-x-1" style={`color:${theme.accent};`} aria-hidden="true">→</span>
+                        </div>
+                      </div>
+                    </a>
+
+                    <div data-admin-album-actions={album.id} class="absolute top-3 right-3 z-20 flex items-center gap-1.5"></div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* SPREAD 3: High-Contrast Obsidian Editorial Feature (Moda / 4th Collection) */}
+          {featureAlbum && (() => {
+            const title = featureAlbum.title || featureAlbum.name;
+            const cover = optimizePhotographyUrl(featureAlbum.coverImageUrl || featureAlbum.coverImage, 1200);
+            const count = featureAlbum.photos?.length || featureAlbum.count || 0;
+            const strip = (featureAlbum.photos || []).slice(0, 3);
+            return (
+              <article
+                data-reveal
+                data-reveal-kind="plate"
+                data-album-card={featureAlbum.id}
+                class="group relative bg-[#0d0e0d] text-[#f3f1eb] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+              >
+                <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col justify-between gap-8">
+                  <div class="space-y-3">
+                    {featureAlbum.subtitle && (
+                      <p class="meta-label text-[#cc9b6a]">{featureAlbum.subtitle}</p>
+                    )}
+                    <h3 class="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.05] text-[#f3f1eb]">
+                      <a href={`/album/${encodeURIComponent(featureAlbum.id)}`} class="hover:italic">
+                        {title}
+                      </a>
+                    </h3>
+                    {featureAlbum.description && (
+                      <p class="text-sm sm:text-base font-light text-[#c4c1b8] leading-relaxed">
+                        {featureAlbum.description}
+                      </p>
+                    )}
+                    <div class="pt-3 flex flex-wrap items-center gap-5">
+                      <a
+                        href={`/album/${encodeURIComponent(featureAlbum.id)}`}
+                        class="btn-tonal-dark"
+                      >
+                        <span>Abrir editorial</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                      <span class="text-xs uppercase tracking-[0.14em] text-[#99968d] tabular-nums">
+                        {count} fotografías
                       </span>
                     </div>
                   </div>
+
+                  {strip.length > 0 && (
+                    <div class="grid grid-cols-3 gap-2.5 pt-4 border-t border-[#f3f1eb]/12">
+                      {strip.map((p, sIdx) => (
+                        <a
+                          href={`/album/${encodeURIComponent(featureAlbum.id)}`}
+                          aria-label={`Cuadro ${sIdx + 1} de ${title}`}
+                          class="block photo-plate aspect-[3/4]"
+                        >
+                          <img
+                            src={optimizePhotographyUrl(p.imageUrl, 400)}
+                            width="300"
+                            height="400"
+                            alt={`${title} — cuadro ${sIdx + 1}`}
+                            loading="lazy"
+                            decoding="async"
+                            class="w-full h-full object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <a
+                  href={`/album/${encodeURIComponent(featureAlbum.id)}`}
+                  aria-label={`Explorar serie ${title}`}
+                  class="lg:col-span-7 order-1 lg:order-2 block photo-plate aspect-[4/3] sm:aspect-[16/11]"
+                >
+                  <img
+                    src={cover}
+                    width="1200"
+                    height="825"
+                    alt={title}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover"
+                  />
                 </a>
 
-                <!-- Admin Per-Album Action Slot -->
-                <div data-admin-album-actions={album.id} class="absolute top-3 right-3 z-20 flex items-center gap-1.5"></div>
+                <div data-admin-album-actions={featureAlbum.id} class="absolute top-4 right-4 z-20 flex items-center gap-1.5"></div>
               </article>
             );
-          })}
-        </div>
+          })()}
+
+          {/* EXTRA ALBUMS (5+ if added via CMS): Clean balanced 2-column gallery spread */}
+          {extraAlbums.length > 0 && (
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
+              {extraAlbums.map(album => {
+                const title = album.title || album.name;
+                const cover = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, 1000);
+                const count = album.photos?.length || album.count || 0;
+                return (
+                  <article data-reveal data-reveal-kind="plate" data-album-card={album.id} class="group relative">
+                    <a href={`/album/${encodeURIComponent(album.id)}`} class="block">
+                      <div class="photo-plate aspect-[4/3] w-full">
+                        <img
+                          src={cover}
+                          width="1000"
+                          height="750"
+                          alt={title}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div class="mt-4 pt-3 border-t flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+                        <div class="min-w-0">
+                          <h3 class="font-display text-2xl sm:text-3xl">{title}</h3>
+                          {album.subtitle && (
+                            <p class="text-sm font-light truncate" style={`color:${theme.textSecondary};`}>{album.subtitle}</p>
+                          )}
+                        </div>
+                        <span class="text-xs uppercase tracking-[0.14em] tabular-nums shrink-0" style={`color:${theme.textMuted};`}>
+                          {count} obras →
+                        </span>
+                      </div>
+                    </a>
+                    <div data-admin-album-actions={album.id} class="absolute top-3 right-3 z-20 flex items-center gap-1.5"></div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </div>
 
-    <!-- MODE 2: INTERACTIVE EDITORIAL ARCHIVE INDEX -->
+    <!-- MODE 2: INTERACTIVE EDITORIAL ARCHIVE INDEX (Works seamlessly on Touch & Desktop) -->
     <div id="portfolio-index-view" class="hidden grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       <div class="lg:col-span-8 border-t" style={`border-color:${theme.borderColor};`}>
-        {albums.map((album, i) => {
+        {albums.map(album => {
           const title = album.title || album.name;
           const cover = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, 900);
+          const thumb = optimizePhotographyUrl(album.coverImageUrl || album.coverImage, 240);
+          const count = album.photos?.length || album.count || 0;
           return (
             <a
               href={`/album/${encodeURIComponent(album.id)}`}
@@ -223,32 +387,41 @@ function getAspectClass(index: number): string {
               data-preview-img={cover}
               data-preview-title={title}
               data-preview-sub={album.subtitle || ''}
-              data-cursor="VER SERIE ↗"
-              class="group py-6 sm:py-7 border-b flex items-baseline justify-between gap-6 transition-all duration-300"
+              class="group py-5 sm:py-6 border-b flex items-center justify-between gap-4 sm:gap-6 transition-colors duration-200"
               style={`border-color:${theme.borderColor};`}
             >
-              <div class="flex items-baseline gap-5 sm:gap-8 min-w-0">
-                <span class="font-mono text-xs text-[#c87d4b] shrink-0">{String(i + 1).padStart(2, '0')}</span>
+              <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+                {/* Inline thumbnail visible on mobile/tablet so index never depends on hover */}
+                <div class="w-14 h-16 shrink-0 overflow-hidden bg-[#181a19] lg:hidden">
+                  <img
+                    src={thumb}
+                    width="56"
+                    height="64"
+                    alt=""
+                    loading="lazy"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
                 <div class="min-w-0">
-                  <h3 class="font-display text-3xl sm:text-4xl lg:text-5xl font-light group-hover:italic group-hover:translate-x-3 transition-all duration-500">
+                  <h3 class="font-display text-2xl sm:text-4xl lg:text-[2.65rem] leading-tight transition-transform duration-300 group-hover:translate-x-2">
                     {title}
                   </h3>
                   {album.description && (
-                    <p class="text-xs sm:text-sm font-light mt-1.5 line-clamp-1" style={`color:${theme.textSecondary};`}>
+                    <p class="text-xs sm:text-sm font-light mt-1 line-clamp-1" style={`color:${theme.textSecondary};`}>
                       {album.description}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div class="flex items-center gap-6 shrink-0">
+              <div class="flex items-center gap-5 shrink-0">
                 {album.subtitle && (
-                  <span class="hidden md:inline font-mono-meta" style={`color:${theme.textMuted};`}>
+                  <span class="hidden md:inline text-xs uppercase tracking-[0.14em]" style={`color:${theme.textMuted};`}>
                     {album.subtitle}
                   </span>
                 )}
-                <span class="font-mono text-xs opacity-60">{album.photos?.length || album.count || 0}</span>
-                <span class="text-lg transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#c87d4b]">↗</span>
+                <span class="text-xs tabular-nums" style={`color:${theme.textMuted};`}>{count}</span>
+                <span class="text-base transition-transform duration-300 group-hover:translate-x-1" style={`color:${theme.accent};`} aria-hidden="true">→</span>
               </div>
             </a>
           );
@@ -259,16 +432,18 @@ function getAspectClass(index: number): string {
       {albums[0] && (
         <div class="hidden lg:block lg:col-span-4 lg:sticky lg:top-28">
           <div class="space-y-3">
-            <div class="aspect-[4/5] w-full overflow-hidden bg-[#141210]">
+            <div class="aspect-[4/5] w-full overflow-hidden bg-[#181a19]">
               <img
                 id="index-preview-img"
                 src={optimizePhotographyUrl(albums[0].coverImageUrl || albums[0].coverImage, 900)}
+                width="720"
+                height="900"
                 alt={albums[0].title || albums[0].name}
                 loading="lazy"
-                class="w-full h-full object-cover transition-all duration-500"
+                class="w-full h-full object-cover transition-opacity duration-300"
               />
             </div>
-            <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase" style={`color:${theme.textMuted};`}>
+            <div class="flex items-center justify-between text-xs uppercase tracking-[0.14em]" style={`color:${theme.textMuted};`}>
               <span id="index-preview-title">{albums[0].title || albums[0].name}</span>
               <span id="index-preview-sub">{albums[0].subtitle || ''}</span>
             </div>
@@ -290,10 +465,9 @@ function getAspectClass(index: number): string {
       tabs.forEach(t => {
         const active = t.dataset.portfolioTab === mode;
         t.setAttribute('aria-selected', String(active));
-        t.classList.toggle('border-[#c87d4b]', active);
-        t.classList.toggle('opacity-100', active);
-        t.classList.toggle('border-transparent', !active);
-        t.classList.toggle('opacity-50', !active);
+        t.classList.toggle('bg-[#141514]', active);
+        t.classList.toggle('text-[#f4f2ec]', active);
+        t.classList.toggle('opacity-70', !active);
       });
       if (mode === 'index') {
         exhibition?.classList.add('hidden');
@@ -313,7 +487,13 @@ function getAspectClass(index: number): string {
 
   document.querySelectorAll<HTMLElement>('[data-index-row]').forEach(row => {
     const update = () => {
-      if (pImg && row.dataset.previewImg) pImg.src = row.dataset.previewImg;
+      if (pImg && row.dataset.previewImg && pImg.src !== row.dataset.previewImg) {
+        pImg.style.opacity = '0.65';
+        pImg.src = row.dataset.previewImg;
+        pImg.onload = () => {
+          pImg.style.opacity = '1';
+        };
+      }
       if (pTitle) pTitle.textContent = row.dataset.previewTitle || '';
       if (pSub) pSub.textContent = row.dataset.previewSub || '';
     };

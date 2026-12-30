@@ -10,47 +10,61 @@ const { siteContent } = Astro.props;
 const brand = siteContent.brandName || 'Julieta Marateo';
 const ig = (siteContent.instagramHandle || '@julietamph_').replace(/^@/, '');
 const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || siteContent.contactPhone);
+const email = siteContent.contactEmail || 'julietamarateo4@gmail.com';
+const phone = siteContent.contactPhone || '+54 2281 311917';
 ---
-<footer class="w-full bg-[#0b0a09] text-[#f2ede4] border-t border-[#f2ede4]/12 pt-20 sm:pt-24 pb-10 relative overflow-x-clip">
-  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+<footer class="w-full bg-[#0d0e0d] text-[#f3f1eb] border-t border-[#f3f1eb]/10 pt-16 sm:pt-24 pb-10 relative">
+  <div class="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12">
     <!-- Admin Slot -->
-    <div data-admin-slot="footer" class="flex justify-end mb-6"></div>
+    <div data-admin-slot="footer" class="flex justify-end mb-4"></div>
 
-    <!-- 3-Column Upper Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#f2ede4]/12">
+    <!-- Editorial Colophon Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-14 sm:pb-16 border-b border-[#f3f1eb]/10">
       <div class="md:col-span-5 space-y-4">
-        <span class="font-mono-meta text-[#c87d4b] block">Colofón</span>
-        <p class="text-sm sm:text-base font-light text-[#c7bfb3] leading-relaxed max-w-md">
+        <p class="font-display text-2xl sm:text-[1.75rem] leading-snug text-[#f3f1eb] max-w-md">
           {siteContent.footerText}
         </p>
-        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8f877b]">
-          Mar del Plata · 38°00'S 57°33'W · Argentina
+        <p class="text-xs tracking-[0.14em] uppercase text-[#99968d]">
+          {siteContent.contactLocation || 'Mar del Plata, Argentina.'}
         </p>
       </div>
 
       <div class="md:col-span-3 space-y-3">
-        <span class="font-mono-meta text-[#8f877b] block">Capítulos</span>
-        <ul class="space-y-2.5 text-sm font-light">
-          <li><a href="#home" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Inicio</a></li>
-          <li><a href="#portfolio" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Portfolio</a></li>
-          <li><a href="#physical-store" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Obras Físicas</a></li>
-          <li><a href="#about" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Sobre mí</a></li>
-          <li><a href="#contact" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Contacto</a></li>
+        <p class="meta-label text-[#99968d]">Recorrido</p>
+        <ul class="space-y-1 text-sm font-light">
+          <li><a href="#home" data-scroll-link class="editorial-link py-1.5 text-[#f3f1eb]/85 hover:text-[#f3f1eb]">Inicio</a></li>
+          <li><a href="#portfolio" data-scroll-link class="editorial-link py-1.5 text-[#f3f1eb]/85 hover:text-[#f3f1eb]">Portfolio</a></li>
+          <li><a href="#physical-store" data-scroll-link class="editorial-link py-1.5 text-[#f3f1eb]/85 hover:text-[#f3f1eb]">Obras Físicas</a></li>
+          <li><a href="#about" data-scroll-link class="editorial-link py-1.5 text-[#f3f1eb]/85 hover:text-[#f3f1eb]">Sobre mí</a></li>
+          <li><a href="#contact" data-scroll-link class="editorial-link py-1.5 text-[#f3f1eb]/85 hover:text-[#f3f1eb]">Contacto</a></li>
         </ul>
       </div>
 
-      <div class="md:col-span-4 flex flex-col justify-between items-start md:items-end gap-6">
-        <div class="space-y-2.5 md:text-right">
-          <span class="font-mono-meta text-[#8f877b] block">Canales Directos</span>
-          <div class="flex flex-col md:items-end gap-2 text-sm font-light">
-            <a href={`https://instagram.com/${ig}`} target="_blank" rel="noopener noreferrer" class="editorial-link">
-              Instagram · @{ig} ↗
+      <div class="md:col-span-4 flex flex-col justify-between items-start md:items-end gap-8">
+        <div class="space-y-2 md:text-right min-w-0 max-w-full">
+          <p class="meta-label text-[#99968d]">Estudio</p>
+          <div class="flex flex-col md:items-end gap-1.5 text-sm font-light">
+            <a
+              href={`https://instagram.com/${ig}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="editorial-link py-1 text-[#f3f1eb]/90 hover:text-[#f3f1eb]"
+            >
+              Instagram · @{ig}
             </a>
-            <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" class="editorial-link text-[#c87d4b]">
-              WhatsApp · {siteContent.contactPhone || '+54 2281 311917'} ↗
+            <a
+              href={`https://wa.me/${waDigits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="editorial-link py-1 text-[#cc9b6a] hover:text-[#ddb284]"
+            >
+              WhatsApp · {phone}
             </a>
-            <a href={`mailto:${siteContent.contactEmail || 'julietamarateo4@gmail.com'}`} class="editorial-link text-[#c7bfb3]">
-              {siteContent.contactEmail || 'julietamarateo4@gmail.com'}
+            <a
+              href={`mailto:${email}`}
+              class="editorial-link py-1 text-[#c4c1b8] hover:text-[#f3f1eb] break-words"
+            >
+              {email}
             </a>
           </div>
         </div>
@@ -58,37 +72,40 @@ const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || siteConten
         <button
           id="back-to-top-btn"
           type="button"
-          data-cursor="SUBIR ↑"
-          aria-label="Volver arriba"
-          class="w-12 h-12 rounded-full border border-[#f2ede4]/25 hover:border-[#c87d4b] hover:bg-[#c87d4b] hover:text-[#0b0a09] flex items-center justify-center transition-all duration-500 cursor-pointer"
+          aria-label="Volver al inicio"
+          class="btn-tonal-dark rounded-full !px-5 cursor-pointer"
         >
-          ↑
+          <span>Subir</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
         </button>
       </div>
     </div>
 
-    <!-- Monumental Signature Wordmark -->
-    <div class="py-10 sm:py-14 overflow-hidden select-none">
+    <!-- Monumental Monograph Signature -->
+    <div class="py-8 sm:py-12 overflow-hidden select-none">
       <p
-        class="font-display uppercase tracking-[-0.03em] leading-[0.9] text-center text-[#f2ede4]/90"
-        style="font-size: clamp(2rem, 8.8vw, 9.2rem);"
+        translate="no"
+        class="font-display tracking-[-0.028em] leading-[0.95] text-center text-[#f3f1eb]/92"
+        style="font-size: clamp(2.15rem, 8.2vw, 7.8rem);"
       >
         {brand}
       </p>
     </div>
 
-    <!-- Bottom Legal & Admin Access Row -->
-    <div class="pt-6 border-t border-[#f2ede4]/12 flex flex-wrap items-center justify-between gap-4 text-xs text-[#8f877b]">
+    <!-- Legal & Studio Access -->
+    <div class="pt-6 border-t border-[#f3f1eb]/10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#99968d]">
       <span>{siteContent.copyrightText || '© 2026 Julieta Marateo. Todos los derechos reservados.'}</span>
       <div class="flex items-center gap-6">
         <button
           type="button"
           data-open-login
-          class="font-mono text-[10px] uppercase tracking-[0.16em] hover:text-[#c87d4b] transition cursor-pointer"
+          class="min-h-[44px] inline-flex items-center text-[11px] uppercase tracking-[0.14em] text-[#99968d] hover:text-[#cc9b6a] transition-colors duration-200 cursor-pointer"
         >
-          Acceso Administrador
+          Acceso Estudio
         </button>
-        <span class="font-mono text-[10px] uppercase tracking-[0.16em]">Fotografía de Autor</span>
+        <span class="text-[11px] uppercase tracking-[0.14em]">Fotografía de Autor</span>
       </div>
     </div>
   </div>

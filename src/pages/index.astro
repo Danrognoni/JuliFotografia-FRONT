@@ -17,7 +17,6 @@ import {
   fetchSiteContentSSR,
 } from '../lib/server/ssr';
 
-// Edge CDN caching on Vercel: instant HTML for visitors, background revalidation every 60s
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 
 const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all([
@@ -28,13 +27,13 @@ const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all(
 ]);
 ---
 <Layout siteContent={siteContent} preloadHero={true}>
-  <div class="relative min-h-screen bg-[#0b0a09] text-[#f2ede4]">
+  <div class="relative min-h-screen bg-[#0d0e0d] text-[#f3f1eb]">
     <Header siteContent={siteContent} physicalConfig={physicalConfig} />
 
     <main id="main-content">
-      <Hero siteContent={siteContent} />
+      <Hero siteContent={siteContent} albums={albums} />
       <Portfolio siteContent={siteContent} albums={albums} />
-      <StoryCard siteContent={siteContent} />
+      <StoryCard siteContent={siteContent} albums={albums} />
       <PhysicalShowcaseIsland
         client:visible
         initialConfig={physicalConfig}
