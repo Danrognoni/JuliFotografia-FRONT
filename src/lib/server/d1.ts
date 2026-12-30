@@ -216,7 +216,9 @@ export async function ensureD1Ready(db: D1Database, env?: WorkerEnv): Promise<vo
         );
       }
     }
-    if (stmts.length > 0) await db.batch(stmts);
+    for (let idx = 0; idx < stmts.length; idx += 40) {
+      await db.batch(stmts.slice(idx, idx + 40));
+    }
   }
 
   // Seed physical store config if empty
