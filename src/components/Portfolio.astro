@@ -153,8 +153,13 @@ for (let i = 0; i < albums.length; i += 2) {
                             {title}
                           </h3>
                           {album.subtitle && (
-                            <p class="text-sm font-light truncate" style={`color:${theme.textSecondary};`}>
+                            <p class="meta-label truncate" style={`color:${theme.accent};`}>
                               {album.subtitle}
+                            </p>
+                          )}
+                          {album.description && (
+                            <p class="text-sm font-light leading-relaxed line-clamp-2 max-w-lg pt-0.5" style={`color:${theme.textSecondary};`}>
+                              {album.description}
                             </p>
                           )}
                         </div>
