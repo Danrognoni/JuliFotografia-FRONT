@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Portfolio from '../components/Portfolio.astro';
+import StoryCard from '../components/StoryCard.astro';
+import About from '../components/About.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import PhysicalShowcaseIsland from '../components/islands/PhysicalShowcaseIsland';
+import AdminBootloader from '../components/islands/AdminBootloader';
+import {
+  fetchAlbumsSSR,
+  fetchPhysicalPhotosSSR,
+  fetchPhysicalStoreConfigSSR,
+  fetchSiteContentSSR,
+} from '../lib/api';
+
+// Edge CDN caching on Vercel: instant HTML for visitors, background revalidation every 60s
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+
+const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all([
+  fetchSiteContentSSR(),
+  fetchAlbumsSSR(),
+  fetchPhysicalStoreConfigSSR(),
+  fetchPhysicalPhotosSSR(),
+]);
+---
+<Layout siteContent={siteContent} preloadHero={true}>
+  <div class="relative min-h-screen bg-[#0b0a09] text-[#f2ede4]">
+    <Header siteContent={siteContent} physicalConfig={physicalConfig} />
+
+    <main id="main-content">
+      <Hero siteContent={siteContent} />
+      <Portfolio siteContent={siteContent} albums={albums} />
+      <StoryCard siteContent={siteContent} />
+      <PhysicalShowcaseIsland
+        client:visible
+        initialConfig={physicalConfig}
+        initialPhotos={physicalPhotos}
+      />
+      <About siteContent={siteContent} />
+      <Faq siteContent={siteContent} />
+      <Contact siteContent={siteContent} />
+    </main>
+
+    <Footer siteContent={siteContent} />
+
+    <!-- ~1KB bootloader: NEVER downloads Admin CMS/Canvas code for public visitors -->
+    <AdminBootloader
+      client:idle
+      siteContent={siteContent}
+      albums={albums}
+      physicalConfig={physicalConfig}
+    />
+  </div>
+</Layout>

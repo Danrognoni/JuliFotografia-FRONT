@@ -1,0 +1,221 @@
+---
+import type { SiteContent } from '../lib/types';
+import { getContrastTheme, resolveEditorialBg, sanitizeWhatsAppDigits } from '../lib/color-contrast';
+
+interface Props {
+  siteContent: SiteContent;
+}
+
+const { siteContent } = Astro.props;
+const resolvedBg = resolveEditorialBg(siteContent.faqBgColor, '#f2ede4');
+const theme = getContrastTheme(resolvedBg);
+const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || siteContent.contactPhone);
+const waQuoteHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+  '¡Hola Julieta! Te escribo desde tu web para consultar disponibilidad y presupuesto para una sesión/proyecto fotográfico.'
+)}`;
+const isHidden = siteContent.isFaqVisible === false;
+---
+<section
+  id="faq"
+  data-section-hidden={isHidden ? 'true' : 'false'}
+  class={`w-full py-24 sm:py-32 lg:py-40 relative overflow-x-clip transition-colors duration-500 ${isHidden ? 'hidden' : ''}`}
+  style={`background-color:${resolvedBg};color:${theme.textPrimary};`}
+>
+  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+    <div data-admin-hidden-banner="faq"></div>
+
+    <!-- Chapter Header -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-14 sm:mb-20"
+      style={`border-color:${theme.borderColor};`}
+    >
+      <span class="font-mono-meta text-[#c87d4b]">06 / Consultas &amp; Proceso</span>
+      <div data-admin-slot="faq" class="flex items-center gap-2"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+      <!-- Sticky Left Rail -->
+      <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+        <h2 data-reveal="fade-up" class="editorial-title" style={`font-size: var(--text-chapter); color:${theme.textPrimary};`}>
+          Preguntas <span class="italic font-light">Frecuentes</span>
+        </h2>
+        <p class="text-sm sm:text-base font-light leading-relaxed" style={`color:${theme.textSecondary};`}>
+          Todo lo que necesitás saber sobre coberturas, sesiones editoriales, tiempos de entrega y cómo reservar tu fecha.
+        </p>
+        <div class="flex flex-wrap items-center gap-6 pt-2">
+          <a href="#contact" data-scroll-link class="editorial-link font-mono-meta">
+            Escribir consulta ↓
+          </a>
+          <a href={waQuoteHref} target="_blank" rel="noopener noreferrer" class="editorial-link font-mono-meta text-[#c87d4b]">
+            WhatsApp Directo ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Single-Open Hairline Accordion -->
+      <div class="lg:col-span-7 lg:col-start-6 border-t" style={`border-color:${theme.borderColor};`}>
+        <!-- FAQ 01 -->
+        <div class="border-b" style={`border-color:${theme.borderColor};`} data-faq-item="0">
+          <button
+            type="button"
+            data-faq-trigger="0"
+            aria-expanded="true"
+            class="w-full py-7 flex items-center justify-between gap-6 text-left cursor-pointer group"
+          >
+            <div class="space-y-1.5">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#c87d4b] block">01 · Coberturas &amp; Sesiones</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-light group-hover:italic transition-all">
+                ¿Qué servicios ofrecés?
+              </h3>
+            </div>
+            <span
+              data-faq-icon
+              class="w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 bg-[#c87d4b] border-[#c87d4b] text-[#0b0a09] rotate-45"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" />
+              </svg>
+            </span>
+          </button>
+          <div data-faq-panel class="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <div class="overflow-hidden">
+              <div class="pb-8 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-light" style={`color:${theme.textSecondary};`}>
+                <div class="p-4 border" style={`border-color:${theme.borderColor};`}>
+                  <p class="font-medium mb-1" style={`color:${theme.textPrimary};`}>Fotografía de Moda &amp; Editorial</p>
+                  <p class="text-xs leading-relaxed">Campañas, lookbooks, retratos artísticos y dirección creativa.</p>
+                </div>
+                <div class="p-4 border" style={`border-color:${theme.borderColor};`}>
+                  <p class="font-medium mb-1" style={`color:${theme.textPrimary};`}>Fotografía de Producto &amp; Comercial</p>
+                  <p class="text-xs leading-relaxed">Estética cuidada para marcas, e-commerce y contenido visual.</p>
+                </div>
+                <div class="p-4 border" style={`border-color:${theme.borderColor};`}>
+                  <p class="font-medium mb-1" style={`color:${theme.textPrimary};`}>Eventos Sociales</p>
+                  <p class="text-xs leading-relaxed">Cobertura documental y espontánea con narrativa cinematográfica.</p>
+                </div>
+                <div class="p-4 border" style={`border-color:${theme.borderColor};`}>
+                  <p class="font-medium mb-1" style={`color:${theme.textPrimary};`}>Arquitectura &amp; Espacios</p>
+                  <p class="text-xs leading-relaxed">Interiores, fachadas, hoteles y proyectos de diseño.</p>
+                </div>
+                <div class="p-4 border sm:col-span-2" style={`border-color:${theme.borderColor};`}>
+                  <p class="font-medium mb-1" style={`color:${theme.textPrimary};`}>Sesiones Personalizadas</p>
+                  <p class="text-xs leading-relaxed">Retratos de autor y proyectos a medida en Mar del Plata y viajes coordinados.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 02 -->
+        <div class="border-b" style={`border-color:${theme.borderColor};`} data-faq-item="1">
+          <button
+            type="button"
+            data-faq-trigger="1"
+            aria-expanded="false"
+            class="w-full py-7 flex items-center justify-between gap-6 text-left cursor-pointer group"
+          >
+            <div class="space-y-1.5">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#c87d4b] block">02 · Proceso &amp; Calidad</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-light group-hover:italic transition-all">
+                ¿Los servicios incluyen postproducción y edición?
+              </h3>
+            </div>
+            <span
+              data-faq-icon
+              class="w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300"
+              style={`border-color:${theme.borderColor};`}
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" />
+              </svg>
+            </span>
+          </button>
+          <div data-faq-panel class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <div class="overflow-hidden">
+              <div class="pb-8 pt-1 space-y-3 text-sm sm:text-base font-light leading-relaxed" style={`color:${theme.textSecondary};`}>
+                <p>
+                  Sí, absolutamente todos los trabajos incluyen curaduría, revelado digital en alta resolución y postproducción profesional cuidando la luz, el color y la coherencia estética de toda la serie.
+                </p>
+                <p>
+                  El material final se entrega en galería digital privada lista para descargar tanto en máxima calidad para impresión como optimizada para redes y web.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 03 -->
+        <div class="border-b" style={`border-color:${theme.borderColor};`} data-faq-item="2">
+          <button
+            type="button"
+            data-faq-trigger="2"
+            aria-expanded="false"
+            class="w-full py-7 flex items-center justify-between gap-6 text-left cursor-pointer group"
+          >
+            <div class="space-y-1.5">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#c87d4b] block">03 · Presupuestos &amp; Reservas</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-light group-hover:italic transition-all">
+                ¿Cuáles son los valores y formas de contratación?
+              </h3>
+            </div>
+            <span
+              data-faq-icon
+              class="w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300"
+              style={`border-color:${theme.borderColor};`}
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" />
+              </svg>
+            </span>
+          </button>
+          <div data-faq-panel class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <div class="overflow-hidden">
+              <div class="pb-8 pt-1 space-y-4 text-sm sm:text-base font-light leading-relaxed" style={`color:${theme.textSecondary};`}>
+                <p>
+                  Cada proyecto se presupuesta a medida según la duración, cantidad de piezas finales, locación y necesidades de producción.
+                </p>
+                <p>
+                  Para congelar fecha trabajamos con reserva previa por transferencia o Mercado Pago. Contame tu idea y armamos una propuesta pensada para vos.
+                </p>
+                <div class="pt-2">
+                  <a
+                    href={waQuoteHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-3 px-6 py-3.5 bg-[#c87d4b] hover:bg-[#dfa074] text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.16em] transition"
+                  >
+                    <span>Consultar presupuesto por WhatsApp</span>
+                    <span>↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const faqItems = document.querySelectorAll<HTMLElement>('[data-faq-item]');
+  faqItems.forEach(item => {
+    const trigger = item.querySelector<HTMLButtonElement>('[data-faq-trigger]');
+    trigger?.addEventListener('click', () => {
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      faqItems.forEach(other => {
+        const t = other.querySelector<HTMLButtonElement>('[data-faq-trigger]');
+        const panel = other.querySelector<HTMLElement>('[data-faq-panel]');
+        const icon = other.querySelector<HTMLElement>('[data-faq-icon]');
+        if (!t || !panel || !icon) return;
+        const shouldOpen = other === item && !isOpen;
+        t.setAttribute('aria-expanded', String(shouldOpen));
+        panel.classList.toggle('grid-rows-[1fr]', shouldOpen);
+        panel.classList.toggle('grid-rows-[0fr]', !shouldOpen);
+        icon.classList.toggle('bg-[#c87d4b]', shouldOpen);
+        icon.classList.toggle('border-[#c87d4b]', shouldOpen);
+        icon.classList.toggle('text-[#0b0a09]', shouldOpen);
+        icon.classList.toggle('rotate-45', shouldOpen);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,100 @@
+---
+import type { SiteContent } from '../lib/types';
+import { sanitizeWhatsAppDigits } from '../lib/color-contrast';
+
+interface Props {
+  siteContent: SiteContent;
+}
+
+const { siteContent } = Astro.props;
+const brand = siteContent.brandName || 'Julieta Marateo';
+const ig = (siteContent.instagramHandle || '@julietamph_').replace(/^@/, '');
+const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || siteContent.contactPhone);
+---
+<footer class="w-full bg-[#0b0a09] text-[#f2ede4] border-t border-[#f2ede4]/12 pt-20 sm:pt-24 pb-10 relative overflow-x-clip">
+  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+    <!-- Admin Slot -->
+    <div data-admin-slot="footer" class="flex justify-end mb-6"></div>
+
+    <!-- 3-Column Upper Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#f2ede4]/12">
+      <div class="md:col-span-5 space-y-4">
+        <span class="font-mono-meta text-[#c87d4b] block">Colofón</span>
+        <p class="text-sm sm:text-base font-light text-[#c7bfb3] leading-relaxed max-w-md">
+          {siteContent.footerText}
+        </p>
+        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8f877b]">
+          Mar del Plata · 38°00'S 57°33'W · Argentina
+        </p>
+      </div>
+
+      <div class="md:col-span-3 space-y-3">
+        <span class="font-mono-meta text-[#8f877b] block">Capítulos</span>
+        <ul class="space-y-2.5 text-sm font-light">
+          <li><a href="#home" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Inicio</a></li>
+          <li><a href="#portfolio" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Portfolio</a></li>
+          <li><a href="#physical-store" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Obras Físicas</a></li>
+          <li><a href="#about" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Sobre mí</a></li>
+          <li><a href="#contact" data-scroll-link class="editorial-link text-[#f2ede4]/80 hover:text-[#f2ede4]">Contacto</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-4 flex flex-col justify-between items-start md:items-end gap-6">
+        <div class="space-y-2.5 md:text-right">
+          <span class="font-mono-meta text-[#8f877b] block">Canales Directos</span>
+          <div class="flex flex-col md:items-end gap-2 text-sm font-light">
+            <a href={`https://instagram.com/${ig}`} target="_blank" rel="noopener noreferrer" class="editorial-link">
+              Instagram · @{ig} ↗
+            </a>
+            <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" class="editorial-link text-[#c87d4b]">
+              WhatsApp · {siteContent.contactPhone || '+54 2281 311917'} ↗
+            </a>
+            <a href={`mailto:${siteContent.contactEmail || 'julietamarateo4@gmail.com'}`} class="editorial-link text-[#c7bfb3]">
+              {siteContent.contactEmail || 'julietamarateo4@gmail.com'}
+            </a>
+          </div>
+        </div>
+
+        <button
+          id="back-to-top-btn"
+          type="button"
+          data-cursor="SUBIR ↑"
+          aria-label="Volver arriba"
+          class="w-12 h-12 rounded-full border border-[#f2ede4]/25 hover:border-[#c87d4b] hover:bg-[#c87d4b] hover:text-[#0b0a09] flex items-center justify-center transition-all duration-500 cursor-pointer"
+        >
+          ↑
+        </button>
+      </div>
+    </div>
+
+    <!-- Monumental Signature Wordmark -->
+    <div class="py-10 sm:py-14 overflow-hidden select-none">
+      <p
+        class="font-display uppercase tracking-[-0.03em] leading-[0.9] text-center text-[#f2ede4]/90"
+        style="font-size: clamp(2rem, 8.8vw, 9.2rem);"
+      >
+        {brand}
+      </p>
+    </div>
+
+    <!-- Bottom Legal & Admin Access Row -->
+    <div class="pt-6 border-t border-[#f2ede4]/12 flex flex-wrap items-center justify-between gap-4 text-xs text-[#8f877b]">
+      <span>{siteContent.copyrightText || '© 2026 Julieta Marateo. Todos los derechos reservados.'}</span>
+      <div class="flex items-center gap-6">
+        <button
+          type="button"
+          data-open-login
+          class="font-mono text-[10px] uppercase tracking-[0.16em] hover:text-[#c87d4b] transition cursor-pointer"
+        >
+          Acceso Administrador
+        </button>
+        <span class="font-mono text-[10px] uppercase tracking-[0.16em]">Fotografía de Autor</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { scrollToTarget } from '../lib/motion';
+  document.getElementById('back-to-top-btn')?.addEventListener('click', () => scrollToTarget(0));
+</script>

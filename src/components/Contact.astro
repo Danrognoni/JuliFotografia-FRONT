@@ -1,0 +1,202 @@
+---
+import type { SiteContent } from '../lib/types';
+import { getContrastTheme, resolveEditorialBg, sanitizeWhatsAppDigits } from '../lib/color-contrast';
+
+interface Props {
+  siteContent: SiteContent;
+}
+
+const { siteContent } = Astro.props;
+const resolvedBg = resolveEditorialBg(siteContent.contactoBgColor, '#0b0a09');
+const theme = getContrastTheme(resolvedBg);
+const email = siteContent.contactEmail || 'julietamarateo4@gmail.com';
+const phone = siteContent.contactPhone || '+54 2281 311917';
+const location = siteContent.contactLocation || 'Mar del Plata, Argentina.';
+const ig = (siteContent.instagramHandle || '@julietamph_').replace(/^@/, '');
+const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || phone);
+const isHidden = siteContent.isContactoVisible === false;
+---
+<section
+  id="contact"
+  data-section-hidden={isHidden ? 'true' : 'false'}
+  class={`w-full py-24 sm:py-32 lg:py-40 relative overflow-x-clip transition-colors duration-500 ${isHidden ? 'hidden' : ''}`}
+  style={`background-color:${resolvedBg};color:${theme.textPrimary};`}
+>
+  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+    <div data-admin-hidden-banner="contact"></div>
+
+    <!-- Chapter Header -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-14 sm:mb-20"
+      style={`border-color:${theme.borderColor};`}
+    >
+      <span class="font-mono-meta text-[#c87d4b]">07 / Contacto &amp; Comisiones</span>
+      <div data-admin-slot="contact" class="flex items-center gap-2"></div>
+    </div>
+
+    <!-- Monumental Title -->
+    <div class="max-w-4xl mb-16 sm:mb-20 space-y-5">
+      <h2 data-reveal="fade-up" class="editorial-title" style={`font-size: var(--text-display); color:${theme.textPrimary};`}>
+        {siteContent.contactTitle || '¡Contactate conmigo!'}
+      </h2>
+      <p data-reveal="fade-up" data-reveal-delay="100" class="text-base sm:text-lg font-light leading-relaxed max-w-2xl" style={`color:${theme.textSecondary};`}>
+        {siteContent.contactSubtitle}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-start">
+      <!-- Left Contact Ledger -->
+      <div class="lg:col-span-5 border-t" style={`border-color:${theme.borderColor};`}>
+        <div class="py-5 border-b flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+          <span class="font-mono-meta" style={`color:${theme.textMuted};`}>Ubicación</span>
+          <span class="text-sm sm:text-base font-light text-right">{location}</span>
+        </div>
+        <div class="py-5 border-b flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+          <span class="font-mono-meta" style={`color:${theme.textMuted};`}>Email Directo</span>
+          <a href={`mailto:${email}`} class="editorial-link text-sm sm:text-base font-light text-right">{email}</a>
+        </div>
+        <div class="py-5 border-b flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+          <span class="font-mono-meta" style={`color:${theme.textMuted};`}>WhatsApp</span>
+          <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" class="editorial-link text-sm sm:text-base font-light text-[#c87d4b]">
+            {phone} ↗
+          </a>
+        </div>
+        <div class="py-5 border-b flex items-baseline justify-between gap-4" style={`border-color:${theme.borderColor};`}>
+          <span class="font-mono-meta" style={`color:${theme.textMuted};`}>Instagram</span>
+          <a href={`https://instagram.com/${ig}`} target="_blank" rel="noopener noreferrer" class="editorial-link text-sm sm:text-base font-light">
+            @{ig} ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Borderless Form -->
+      <form id="contact-form" class="lg:col-span-6 lg:col-start-7 space-y-8" novalidate>
+        <!-- Anti-spam honeypot (invisible to humans, catches automated bots) -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          <div>
+            <label for="contact-name" class="font-mono-meta block mb-2" style={`color:${theme.textMuted};`}>Nombre *</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              placeholder="Tu nombre"
+              class="w-full bg-transparent border-b py-3 text-base focus:outline-none focus:border-[#c87d4b] transition-colors"
+              style={`border-color:${theme.inputBorder};color:${theme.inputText};`}
+            />
+          </div>
+          <div>
+            <label for="contact-email" class="font-mono-meta block mb-2" style={`color:${theme.textMuted};`}>Email *</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              placeholder="tu@email.com"
+              class="w-full bg-transparent border-b py-3 text-base focus:outline-none focus:border-[#c87d4b] transition-colors"
+              style={`border-color:${theme.inputBorder};color:${theme.inputText};`}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="contact-subject" class="font-mono-meta block mb-2" style={`color:${theme.textMuted};`}>Asunto</label>
+          <input
+            id="contact-subject"
+            name="subject"
+            type="text"
+            placeholder="Sesión, campaña, obra física..."
+            class="w-full bg-transparent border-b py-3 text-base focus:outline-none focus:border-[#c87d4b] transition-colors"
+            style={`border-color:${theme.inputBorder};color:${theme.inputText};`}
+          />
+        </div>
+
+        <div>
+          <label for="contact-message" class="font-mono-meta block mb-2" style={`color:${theme.textMuted};`}>Mensaje *</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="4"
+            required
+            placeholder="Contame sobre tu proyecto, fecha estimada o idea..."
+            class="w-full bg-transparent border-b py-3 text-base focus:outline-none focus:border-[#c87d4b] transition-colors resize-none"
+            style={`border-color:${theme.inputBorder};color:${theme.inputText};`}
+          ></textarea>
+        </div>
+
+        <p id="contact-error" class="hidden text-xs text-rose-400 border border-rose-500/30 bg-rose-950/30 px-4 py-3"></p>
+
+        <div class="pt-2">
+          <button
+            id="contact-submit"
+            type="submit"
+            class="inline-flex items-center gap-4 px-8 py-4 bg-[#c87d4b] hover:bg-[#dfa074] disabled:opacity-50 text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.2em] transition cursor-pointer min-h-[48px]"
+          >
+            <span id="contact-submit-text">Enviar Mensaje</span>
+            <span>→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { apiFetch } from '../lib/api';
+  import { toast } from '../lib/toast';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const errEl = document.getElementById('contact-error');
+  const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
+  const submitText = document.getElementById('contact-submit-text');
+
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!form) return;
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const email = String(fd.get('email') || '').trim();
+    const subject = String(fd.get('subject') || '').trim();
+    const message = String(fd.get('message') || '').trim();
+    const website = String(fd.get('website') || '').trim();
+
+    if (!name || !email || !message) {
+      if (errEl) {
+        errEl.textContent = 'Por favor completá tu nombre, email y mensaje.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    errEl?.classList.add('hidden');
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitText) submitText.textContent = 'Enviando...';
+
+    try {
+      const res = await apiFetch<{ success: boolean; message?: string }>('/contact', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, subject, message, website }),
+      });
+      if (res && res.success !== false) {
+        toast.success('¡Mensaje enviado! Te responderé a la brevedad.');
+        form.reset();
+      } else {
+        throw new Error(res?.message || 'No se pudo enviar el mensaje.');
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Hubo un error al enviar el mensaje. Podés escribirme por WhatsApp.';
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+      toast.error(msg);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitText) submitText.textContent = 'Enviar Mensaje';
+    }
+  });
+</script>

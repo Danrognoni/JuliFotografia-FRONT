@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Portfolio from '../components/Portfolio.astro';
+import StoryCard from '../components/StoryCard.astro';
+import About from '../components/About.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import PhysicalShowcaseIsland from '../components/islands/PhysicalShowcaseIsland';
+import AdminBootloader from '../components/islands/AdminBootloader';
+import {
+  fetchAlbumsSSR,
+  fetchPhysicalPhotosSSR,
+  fetchPhysicalStoreConfigSSR,
+  fetchSiteContentSSR,
+} from '../lib/api';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const [siteContent, albums, physicalConfig, physicalPhotos] = await Promise.all([
+  fetchSiteContentSSR(),
+  fetchAlbumsSSR(),
+  fetchPhysicalStoreConfigSSR(),
+  fetchPhysicalPhotosSSR(),
+]);
+---
+<Layout siteContent={siteContent}>
+  <div class="relative min-h-screen bg-[#0b0a09] text-[#f2ede4]">
+    <Header siteContent={siteContent} physicalConfig={physicalConfig} />
+    <main id="main-content">
+      <Hero siteContent={siteContent} />
+      <Portfolio siteContent={siteContent} albums={albums} />
+      <StoryCard siteContent={siteContent} />
+      <PhysicalShowcaseIsland client:visible initialConfig={physicalConfig} initialPhotos={physicalPhotos} />
+      <About siteContent={siteContent} />
+      <Faq siteContent={siteContent} />
+      <Contact siteContent={siteContent} />
+    </main>
+    <Footer siteContent={siteContent} />
+    <AdminBootloader
+      client:load
+      siteContent={siteContent}
+      albums={albums}
+      physicalConfig={physicalConfig}
+      autoOpenLogin={true}
+    />
+  </div>
+</Layout>

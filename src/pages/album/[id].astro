@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AlbumGalleryIsland from '../../components/islands/AlbumGalleryIsland';
+import { fetchAlbumByIdSSR, fetchAlbumsSSR, fetchSiteContentSSR } from '../../lib/api';
+
+const { id } = Astro.params;
+if (!id) {
+  return Astro.redirect('/404');
+}
+
+const [siteContent, albums, album] = await Promise.all([
+  fetchSiteContentSSR(),
+  fetchAlbumsSSR(),
+  fetchAlbumByIdSSR(id),
+]);
+
+if (!album) {
+  return Astro.redirect('/404');
+}
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+
+const currentIdx = albums.findIndex(a => a.id.toLowerCase() === album.id.toLowerCase());
+const prevRaw = albums.length > 1 && currentIdx >= 0 ? albums[(currentIdx - 1 + albums.length) % albums.length] : null;
+const nextRaw = albums.length > 1 && currentIdx >= 0 ? albums[(currentIdx + 1) % albums.length] : null;
+
+const prevAlbum = prevRaw ? { id: prevRaw.id, title: prevRaw.title || prevRaw.name } : null;
+const nextAlbum = nextRaw ? { id: nextRaw.id, title: nextRaw.title || nextRaw.name } : null;
+
+const albumTitle = album.title || album.name;
+const brand = siteContent.brandName || 'Julieta Marateo';
+---
+<Layout
+  title={`${albumTitle} — ${brand}`}
+  description={album.description || `Serie fotográfica ${albumTitle} por ${brand}.`}
+  ogImage={album.coverImageUrl || album.coverImage || siteContent.heroBgUrl}
+  siteContent={siteContent}
+>
+  <AlbumGalleryIsland
+    client:load
+    initialAlbum={album}
+    prevAlbum={prevAlbum}
+    nextAlbum={nextAlbum}
+  />
+</Layout>
