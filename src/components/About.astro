@@ -1,0 +1,166 @@
+---
+import type { SiteContent } from '../lib/types';
+import {
+  getContrastTheme,
+  optimizePhotographyUrl,
+  resolveEditorialBg,
+  sanitizeWhatsAppDigits,
+} from '../lib/color-contrast';
+
+interface Props {
+  siteContent: SiteContent;
+}
+
+const { siteContent } = Astro.props;
+const resolvedBg = resolveEditorialBg(siteContent.sobreMiBgColor, '#faf7f2');
+const theme = getContrastTheme(resolvedBg);
+const rawName = (siteContent.aboutTitle || 'Julieta Marateo').trim();
+const parts = rawName.split(/\s+/);
+const firstName = parts[0] || rawName;
+const lastName = parts.slice(1).join(' ');
+const igHandle = (siteContent.instagramHandle || '@julietamph_').replace(/^@/, '');
+const waDigits = sanitizeWhatsAppDigits(siteContent.whatsappNumber || siteContent.contactPhone);
+const portraitSrc = optimizePhotographyUrl(siteContent.aboutImageUrl, 1000);
+const secondarySrc = optimizePhotographyUrl(siteContent.storyBgUrl, 700);
+const isHidden = siteContent.isSobreMiVisible === false;
+---
+<section
+  id="about"
+  data-section-hidden={isHidden ? 'true' : 'false'}
+  class={`w-full py-24 sm:py-32 lg:py-40 relative overflow-x-clip transition-colors duration-500 ${isHidden ? 'hidden' : ''}`}
+  style={`background-color:${resolvedBg};color:${theme.textPrimary};`}
+>
+  <div class="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12">
+    <!-- Hidden Draft Banner (shown only to admin) -->
+    <div data-admin-hidden-banner="about"></div>
+
+    <!-- Chapter Header -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-14 sm:mb-20"
+      style={`border-color:${theme.borderColor};`}
+    >
+      <span class="font-mono-meta text-[#c87d4b]">05 / La Artista</span>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline font-mono-meta" style={`color:${theme.textMuted};`}>
+          Entrevista Editorial · {siteContent.contactLocation || 'Mar del Plata, Argentina.'}
+        </span>
+        <div data-admin-slot="about" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Monumental Split Name -->
+    <div class="mb-14 sm:mb-20">
+      <h2
+        data-reveal="fade-up"
+        class="editorial-title"
+        style={`font-size: var(--text-monumental); color:${theme.textPrimary};`}
+      >
+        <span class="block">{firstName}</span>
+        {lastName && (
+          <span class="block italic font-light sm:pl-[14%] lg:pl-[22%]">{lastName}</span>
+        )}
+      </h2>
+    </div>
+
+    <!-- 12-Col Editorial Spread -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+      <!-- Left Portrait + Overlapping Secondary Photo -->
+      <div class="lg:col-span-5 relative">
+        <figure data-reveal="curtain" class="space-y-3">
+          <div class="aspect-[3/4] w-full overflow-hidden bg-[#1a1816] editorial-frame">
+            <img
+              src={portraitSrc}
+              alt={rawName}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <figcaption class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase" style={`color:${theme.textMuted};`}>
+            <span>Fig. 01 — Retrato de Autora</span>
+            <span>Mar del Plata</span>
+          </figcaption>
+        </figure>
+
+        <!-- Secondary Overlapping Frame (XL Desktop) -->
+        <div class="hidden xl:block absolute -right-12 -bottom-10 w-44 aspect-[4/5] overflow-hidden border-4 shadow-2xl" style={`border-color:${resolvedBg};`}>
+          <img
+            src={secondarySrc}
+            alt="Detalle de archivo fotográfico"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- Right Bio, Quote, Practice Pillars & Links -->
+      <div class="lg:col-span-6 lg:col-start-7 space-y-10 pt-2">
+        <div class="space-y-4">
+          <p class="font-mono-meta text-[#c87d4b]">{siteContent.aboutSubtitle || 'Técnica en fotografía'}</p>
+          <p data-reveal="fade-up" class="text-lg sm:text-xl font-light leading-relaxed" style={`color:${theme.textPrimary};`}>
+            {siteContent.aboutBio}
+          </p>
+        </div>
+
+        {siteContent.aboutQuote && (
+          <blockquote
+            data-reveal="fade-up"
+            data-reveal-delay="120"
+            class="border-l-2 border-[#c87d4b] pl-6 py-2 font-display text-2xl sm:text-3xl italic font-light leading-snug"
+            style={`color:${theme.textSecondary};`}
+          >
+            “{siteContent.aboutQuote}”
+          </blockquote>
+        )}
+
+        <!-- 3 Practice Pillars -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t" style={`border-color:${theme.borderColor};`}>
+          <div>
+            <span class="font-mono text-[10px] text-[#c87d4b] block mb-1.5">01</span>
+            <h3 class="font-display text-xl mb-1">Preproducción</h3>
+            <p class="text-xs leading-relaxed" style={`color:${theme.textMuted};`}>
+              Concepto visual, dirección de arte, locaciones y curaduría estética.
+            </p>
+          </div>
+          <div>
+            <span class="font-mono text-[10px] text-[#c87d4b] block mb-1.5">02</span>
+            <h3 class="font-display text-xl mb-1">Registro</h3>
+            <p class="text-xs leading-relaxed" style={`color:${theme.textMuted};`}>
+              Captura en estudio o exteriores cuidando la luz natural y composición.
+            </p>
+          </div>
+          <div>
+            <span class="font-mono text-[10px] text-[#c87d4b] block mb-1.5">03</span>
+            <h3 class="font-display text-xl mb-1">Postproducción</h3>
+            <p class="text-xs leading-relaxed" style={`color:${theme.textMuted};`}>
+              Revelado digital, colorización editorial y preparación para Fine Art.
+            </p>
+          </div>
+        </div>
+
+        <!-- Direct Channels -->
+        <div class="flex flex-wrap items-center gap-8 pt-4">
+          <a
+            href={`https://instagram.com/${igHandle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-link font-mono-meta"
+          >
+            <span>Instagram · @{igHandle}</span>
+            <span>↗</span>
+          </a>
+          <a
+            href={`https://wa.me/${waDigits}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-link font-mono-meta text-[#c87d4b]"
+          >
+            <span>WhatsApp Directo</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

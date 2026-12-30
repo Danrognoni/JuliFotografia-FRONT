@@ -1,0 +1,108 @@
+---
+import type { SiteContent } from '../lib/types';
+import { optimizePhotographyUrl } from '../lib/color-contrast';
+
+interface Props {
+  siteContent: SiteContent;
+}
+
+const { siteContent } = Astro.props;
+const bgSrc = optimizePhotographyUrl(siteContent.storyBgUrl, 1800);
+const portraitSrc = optimizePhotographyUrl(siteContent.storyPortraitUrl, 1000);
+---
+<section
+  id="story"
+  class="relative w-full min-h-[92svh] lg:min-h-[110svh] bg-[#0b0a09] text-[#f2ede4] overflow-hidden flex flex-col justify-between py-20 sm:py-28"
+>
+  <!-- Full-bleed Parallax Darkroom Backdrop -->
+  <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+    <img
+      data-story-bg
+      src={bgSrc}
+      alt="Escena atmosférica de fondo"
+      loading="lazy"
+      decoding="async"
+      class="w-full h-[124%] -mt-[12%] object-cover opacity-55 will-change-transform"
+    />
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(circle at 50% 45%, rgba(200,125,75,0.12) 0%, rgba(11,10,9,0.72) 68%, rgba(11,10,9,0.96) 100%);"
+    ></div>
+    <div
+      class="absolute inset-x-0 top-0 h-36"
+      style="background: linear-gradient(to bottom, #0b0a09, transparent);"
+    ></div>
+    <div
+      class="absolute inset-x-0 bottom-0 h-36"
+      style="background: linear-gradient(to top, #0b0a09, transparent);"
+    ></div>
+  </div>
+
+  <!-- Admin Slot -->
+  <div data-admin-slot="story" class="absolute top-6 right-6 z-30"></div>
+
+  <!-- Top Chapter Marker -->
+  <div class="relative z-10 max-w-[1480px] w-full mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="flex items-center justify-between border-b border-[#f2ede4]/20 pb-4">
+      <span class="font-mono-meta text-[#c87d4b]">03 / Interludio · Cuarto Oscuro</span>
+      <span class="hidden sm:inline font-mono-meta text-[#c7bfb3]">Autorretrato &amp; Visión</span>
+    </div>
+  </div>
+
+  <!-- 3-Column Cinema Stage -->
+  <div class="relative z-10 max-w-[1480px] w-full mx-auto px-5 sm:px-8 lg:px-12 my-14 lg:my-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-4">
+      <div class="lg:col-span-4 text-center lg:text-right">
+        <p
+          data-story-left
+          class="editorial-title text-[#f2ede4] will-change-transform"
+          style="font-size: var(--text-display);"
+        >
+          {siteContent.storyKickerLeft || 'Detrás'}
+        </p>
+      </div>
+
+      <div class="lg:col-span-4 flex justify-center">
+        <div
+          data-story-portrait
+          class="relative w-full max-w-[340px] sm:max-w-[380px] aspect-[4/5] overflow-hidden bg-[#141210] shadow-2xl will-change-transform"
+        >
+          <img
+            src={portraitSrc}
+            alt={siteContent.brandName || 'Julieta Marateo'}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+          <div class="absolute inset-3 border border-[#f2ede4]/25 pointer-events-none" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 text-center lg:text-left space-y-3">
+        <p
+          data-story-right
+          class="editorial-title italic font-light text-[#f2ede4] will-change-transform"
+          style="font-size: var(--text-display);"
+        >
+          {siteContent.storyKickerRight || 'del lente'}
+        </p>
+        <p class="font-mono-meta text-[#c7bfb3]">
+          {siteContent.brandName || 'Julieta Marateo'} · {siteContent.brandTagline || 'Fotógrafa'}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="relative z-10 flex justify-center px-5">
+    <a
+      href="#about"
+      data-scroll-link
+      data-cursor="CONOCER"
+      class="inline-flex items-center gap-4 px-8 py-4 border border-[#f2ede4]/35 hover:border-[#c87d4b] hover:bg-[#c87d4b] hover:text-[#0b0a09] text-xs font-medium uppercase tracking-[0.2em] transition-all duration-500 min-h-[48px]"
+    >
+      <span>{siteContent.storyButtonText || 'Sobre mí'}</span>
+      <span>↓</span>
+    </a>
+  </div>
+</section>

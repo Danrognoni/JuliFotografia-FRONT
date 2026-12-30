@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import type { SiteContent } from '../lib/types';
+import {
+  CORE_PRELOADED_FONTS,
+  optimizePhotographyUrl,
+  resolveFontFamily,
+} from '../lib/color-contrast';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  siteContent: SiteContent;
+  preloadHero?: boolean;
+}
+
+const {
+  title,
+  description = 'Portfolio fotográfico editorial, artístico y obras Fine Art de Julieta Marateo. Mar del Plata, Argentina.',
+  ogImage,
+  siteContent,
+  preloadHero = false,
+} = Astro.props;
+
+const brand = siteContent.brandName || 'Julieta Marateo';
+const pageTitle = title || `${brand} — Fotografía Editorial, Artística & Fine Art`;
+const heroPreloadUrl = optimizePhotographyUrl(siteContent.heroBgUrl, 1600);
+const resolvedOg = optimizePhotographyUrl(ogImage || siteContent.heroBgUrl, 1200);
+const fontInfo = resolveFontFamily(siteContent.globalFont);
+const needsExtraFont = !CORE_PRELOADED_FONTS.has(fontInfo.name);
+const extraFontHref = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontInfo.name).replace(/%20/g, '+')}:ital,wght@0,400;0,600;0,700;1,400&display=swap`;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: brand,
+  jobTitle: 'Fotógrafa Independiente · Técnica en Fotografía',
+  email: siteContent.contactEmail || 'julietamarateo4@gmail.com',
+  telephone: siteContent.contactPhone || '+54 2281 311917',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Mar del Plata',
+    addressRegion: 'Buenos Aires',
+    addressCountry: 'AR',
+  },
+  sameAs: [`https://instagram.com/${(siteContent.instagramHandle || '@julietamph_').replace(/^@/, '')}`],
+};
+---
+<!doctype html>
+<html lang="es" style={`--font-heading:${fontInfo.stack};--font-primary:${fontInfo.stack};--font-display:${fontInfo.stack};--font-editorial:${fontInfo.stack};`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0a09" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={resolvedOg} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOg} />
+
+    <!-- Performance Preconnects -->
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    {preloadHero && (
+      <link rel="preload" as="image" fetchpriority="high" href={heroPreloadUrl} />
+    )}
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    {needsExtraFont && <link rel="stylesheet" href={extraFontHref} />}
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body class="bg-[#0b0a09] text-[#f2ede4] antialiased selection:bg-[#c87d4b] selection:text-[#0b0a09]">
+    <a href="#main-content" class="skip-link">Saltar al contenido</a>
+
+    <!-- Subtle Archival Film Grain -->
+    <div class="atelier-grain" aria-hidden="true"></div>
+
+    <!-- Custom Editorial Cursor (Desktop Fine Pointer Only) -->
+    <div id="custom-cursor" class="custom-cursor-el" aria-hidden="true">
+      <span
+        id="custom-cursor-label"
+        class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#f2ede4] whitespace-nowrap"
+      ></span>
+    </div>
+
+    <slot />
+
+    <!-- Global Toast Notification Root -->
+    <div
+      id="toast-root"
+      aria-live="polite"
+      class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 pointer-events-none"
+    ></div>
+
+    <script>
+      import { initToastContainer } from '../lib/toast';
+      import { initEditorialMotion } from '../lib/motion';
+
+      initToastContainer();
+      initEditorialMotion();
+    </script>
+  </body>
+</html>
