@@ -99,7 +99,6 @@ export interface PhysicalPhotoItem {
   currency: string;
   isActive: boolean;
   isSoldOut: boolean;
-  mercadoPagoUrl?: string | null;
   customAttributes: CustomAttribute[];
   displayOrder?: number;
   createdAt?: string;
@@ -133,13 +132,6 @@ export interface AuthResponse {
   type: string;
   email: string;
   role: string;
-}
-
-export interface PreferenceResponse {
-  id?: string;
-  preferenceId?: string;
-  initPoint: string;
-  sandboxInitPoint?: string;
 }
 
 export interface EditFieldConfig {

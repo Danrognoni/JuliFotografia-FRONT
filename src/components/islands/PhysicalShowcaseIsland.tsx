@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { PhysicalPhotoItem, PhysicalStoreConfig, PreferenceResponse } from '../../lib/types';
+import type { PhysicalPhotoItem, PhysicalStoreConfig } from '../../lib/types';
 import {
   formatPrice,
   getContrastTheme,
@@ -11,6 +11,8 @@ import { isAdminAuthenticated, onAuthChange } from '../../lib/auth';
 import { apiFetch } from '../../lib/api';
 import { toast } from '../../lib/toast';
 import { startSmoothScroll, stopSmoothScroll } from '../../lib/motion';
+
+const JULIETA_WHATSAPP = '5492281311917';
 
 interface Props {
   initialConfig: PhysicalStoreConfig;
@@ -24,7 +26,6 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
   const [selected, setSelected] = useState<PhysicalPhotoItem | null>(null);
   const [qty, setQty] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [checkingOut, setCheckingOut] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const touchStartY = useRef<number | null>(null);
 
@@ -125,43 +126,13 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
     setZoomOpen(false);
   };
 
-  const handleCheckout = async (photo: PhysicalPhotoItem) => {
-    if (photo.isSoldOut) return;
-    if (photo.mercadoPagoUrl) {
-      const safe = photo.mercadoPagoUrl.trim();
-      if (/^https?:\/\//i.test(safe)) {
-        window.open(safe, '_blank', 'noopener,noreferrer');
-        return;
-      }
-    }
-    setCheckingOut(true);
-    try {
-      const pref = await apiFetch<PreferenceResponse>(
-        `/physical-photos/${encodeURIComponent(photo.id)}/preference?quantity=${qty}`,
-        { method: 'POST', body: JSON.stringify({}) }
-      );
-      const url = (pref.initPoint || pref.sandboxInitPoint || '').trim();
-      if (!url || !/^https?:\/\//i.test(url)) throw new Error('Mercado Pago no devolvió un enlace de pago válido.');
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (err: any) {
-      toast.error(err?.message || 'No se pudo iniciar el pago con Mercado Pago.');
-    } finally {
-      setCheckingOut(false);
-    }
-  };
-
   const buildWhatsAppLink = (photo: PhysicalPhotoItem, quantity: number) => {
-    const digits = sanitizeWhatsAppDigits(config.whatsappNumber, '5492281311917');
-    const attrs = photo.customAttributes || [];
-    const sizeAttr = attrs.find(a => /tama|medida|dimens/i.test(a.label))?.value || 'Estándar';
-    const others = attrs
-      .filter(a => !/tama|medida|dimens/i.test(a.label))
-      .map(a => `${a.label}: ${a.value}`)
-      .join(', ');
-    const totalStr = formatPrice(photo.price * quantity, photo.currency);
-    let msg = `¡Hola! Quiero coordinar la compra de la foto física: "${photo.title}" - Tamaño: ${sizeAttr} - Precio: ${totalStr}`;
-    if (quantity > 1) msg += ` (Cantidad: ${quantity} unidades)`;
-    if (others) msg += `\nDetalles: [${others}]`;
+    const digits = sanitizeWhatsAppDigits(config.whatsappNumber, JULIETA_WHATSAPP);
+    const title = cleanTitle(photo.title);
+    const msg =
+      quantity > 1
+        ? `Hola Julieta, estaba interesado en la obra "${title}" (cantidad: ${quantity})`
+        : `Hola Julieta, estaba interesado en la obra "${title}"`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   };
 
@@ -216,7 +187,7 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
           <span class="font-mono-meta text-[#c87d4b]">04 / Colección Fine Art · Venta Directa</span>
           <div class="flex items-center gap-4">
             <span class="hidden sm:inline font-mono-meta" style={{ color: theme.textMuted }}>
-              Mercado Pago · WhatsApp Directo
+              Compra Directa por WhatsApp
             </span>
             {isAdmin && (
               <div class="flex items-center gap-2">
@@ -549,26 +520,15 @@ export default function PhysicalShowcaseIsland({ initialConfig, initialPhotos }:
                 Cada obra se embala con protección libre de ácido y se coordina entrega en Mar del Plata o envío asegurado a todo el país.
               </p>
 
-              {/* CTAs */}
+              {/* Direct WhatsApp Purchase CTA */}
               <div class="space-y-3 pt-2">
-                {!selected.isSoldOut && (
-                  <button
-                    type="button"
-                    disabled={checkingOut}
-                    onClick={() => handleCheckout(selected)}
-                    class="w-full py-4 bg-[#c87d4b] hover:bg-[#dfa074] disabled:opacity-50 text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.18em] transition cursor-pointer"
-                  >
-                    {checkingOut ? 'Conectando con Mercado Pago...' : 'Pagar con Mercado Pago →'}
-                  </button>
-                )}
-
                 <a
                   href={buildWhatsAppLink(selected, qty)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="w-full py-4 border border-[#f2ede4]/25 hover:border-[#c87d4b] hover:text-[#c87d4b] text-xs font-medium uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition"
+                  class="w-full py-4 bg-[#c87d4b] hover:bg-[#dfa074] text-[#0b0a09] text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition"
                 >
-                  <span>{selected.isSoldOut ? 'Consultar disponibilidad por WhatsApp ↗' : 'Coordinar por WhatsApp ↗'}</span>
+                  <span>{selected.isSoldOut ? 'Consultar disponibilidad por WhatsApp ↗' : 'Comprar por WhatsApp ↗'}</span>
                 </a>
               </div>
             </div>

@@ -24,10 +24,6 @@ export interface WorkerEnv {
   CLOUDINARY_CLOUD_NAME?: string;
   CLOUDINARY_API_KEY?: string;
   CLOUDINARY_API_SECRET?: string;
-  MERCADOPAGO_ACCESS_TOKEN?: string;
-  MERCADOPAGO_PUBLIC_KEY?: string;
-  MERCADOPAGO_COLLECTOR_ID?: string;
-  MP_WEBHOOK_SECRET?: string;
   BREVO_API_KEY?: string;
   MAIL_TO?: string;
 }
@@ -259,7 +255,7 @@ export async function ensureD1Ready(db: D1Database, env?: WorkerEnv): Promise<vo
           p.currency,
           p.isActive ? 1 : 0,
           p.isSoldOut ? 1 : 0,
-          p.mercadoPagoUrl ?? null,
+          null,
           JSON.stringify(p.customAttributes || []),
           p.displayOrder ?? 0
         )
@@ -402,7 +398,6 @@ function mapPhysicalPhoto(r: Record<string, any>): PhysicalPhotoItem {
     currency: String(r.currency || 'ARS'),
     isActive: Number(r.is_active) !== 0,
     isSoldOut: Number(r.is_sold_out) !== 0,
-    mercadoPagoUrl: r.mercado_pago_url ?? null,
     customAttributes: attrs,
     displayOrder: Number(r.display_order ?? 0),
     createdAt: r.created_at ? String(r.created_at) : undefined,

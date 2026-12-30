@@ -11,7 +11,7 @@ import {
   ensureD1Ready,
   type WorkerEnv,
 } from '../../lib/server/d1';
-import { hashPassword, hmacSha256Hex, signJwt, verifyJwt, verifyPassword } from '../../lib/server/crypto';
+import { hashPassword, signJwt, verifyJwt, verifyPassword } from '../../lib/server/crypto';
 import { deleteImageFromCloudinary, uploadImageToCloudinary } from '../../lib/server/storage';
 
 // In-isolate per-IP token bucket rate limiter (protects login & contact on Cloudflare Edge)
@@ -103,9 +103,9 @@ export const ALL: APIRoute = async ({ request, url, params, locals }) => {
   const method = request.method.toUpperCase();
   const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
 
-  // Basic CSRF Origin guard on mutations (excluding payment webhooks)
+  // Basic CSRF Origin guard on mutations
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
-  if (isMutation && !rawPath.startsWith('mercadopago/webhook')) {
+  if (isMutation) {
     const origin = request.headers.get('Origin');
     if (origin) {
       try {
@@ -606,66 +606,17 @@ export const ALL: APIRoute = async ({ request, url, params, locals }) => {
       return json(await dbGetPhysicalPhotoById(db, id), 201);
     }
 
-    const physMatch = rawPath.match(/^physical-photos\/([^/]+)(?:\/(preference))?$/);
+    const physMatch = rawPath.match(/^physical-photos\/([^/]+)$/);
     if (physMatch) {
       const pid = decodeURIComponent(physMatch[1]);
-      const action = physMatch[2];
 
-      if (action === 'preference' && method === 'POST') {
-        if (!checkRateLimit(`mp:${clientIp}`, 10, 5)) {
-          return errJson(429, 'Demasiadas Solicitudes', 'Intentá nuevamente en unos segundos.');
-        }
-        const photo = await dbGetPhysicalPhotoById(db, pid);
-        if (!photo) return errJson(404, 'Recurso no encontrado', `Obra no encontrada: ${pid}`);
-        if (photo.isSoldOut) return errJson(400, 'Obra agotada', 'Esta obra se encuentra agotada.');
-        if (photo.mercadoPagoUrl && /^https?:\/\//i.test(photo.mercadoPagoUrl)) {
-          return json({ preferenceId: `manual-${pid}`, id: `manual-${pid}`, initPoint: photo.mercadoPagoUrl, sandboxInitPoint: photo.mercadoPagoUrl });
-        }
-        if (!env.MERCADOPAGO_ACCESS_TOKEN) {
-          return errJson(503, 'Mercado Pago no configurado', 'Configurá MERCADOPAGO_ACCESS_TOKEN en Cloudflare Secrets o cargá un link manual de Mercado Pago en la obra.');
-        }
-        const qty = Math.min(2, Math.max(1, Number(url.searchParams.get('quantity') || 1)));
-        const frontUrl = (env.FRONTEND_URL || url.origin).replace(/\/+$/, '');
-        const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.MERCADOPAGO_ACCESS_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            items: [
-              {
-                id: photo.id,
-                title: `Copia Física: ${photo.title}`,
-                description: 'Impresión fotográfica Fine Art de autor firmada',
-                quantity: qty,
-                unit_price: photo.price,
-                currency_id: photo.currency || 'ARS',
-              },
-            ],
-            back_urls: {
-              success: `${frontUrl}/?status=approved`,
-              failure: `${frontUrl}/?status=rejected`,
-              pending: `${frontUrl}/?status=pending`,
-            },
-            auto_return: 'approved',
-            external_reference: `PHYSICAL-${photo.id}-${Date.now()}`,
-          }),
-        });
-        const mpBody = (await mpRes.json().catch(() => null)) as any;
-        if (!mpRes.ok || !mpBody?.init_point) {
-          return errJson(502, 'Error Mercado Pago', mpBody?.message || 'No se pudo crear la preferencia de pago.');
-        }
-        return json({ preferenceId: mpBody.id, id: mpBody.id, initPoint: mpBody.init_point, sandboxInitPoint: mpBody.sandbox_init_point });
-      }
-
-      if (!action && method === 'PUT') {
+      if (method === 'PUT') {
         const auth = await requireAdmin(request, env);
         if (auth instanceof Response) return auth;
         const curr = await dbGetPhysicalPhotoById(db, pid);
         if (!curr) return errJson(404, 'Recurso no encontrado', `Obra no encontrada: ${pid}`);
         let title = curr.title, imageUrl = curr.imageUrl, price = curr.price, currency = curr.currency;
-        let isActive = curr.isActive, isSoldOut = curr.isSoldOut, mercadoPagoUrl = curr.mercadoPagoUrl ?? null;
+        let isActive = curr.isActive, isSoldOut = curr.isSoldOut;
         let attrsJson = JSON.stringify(curr.customAttributes || []);
 
         if ((request.headers.get('Content-Type') || '').includes('multipart/form-data')) {
@@ -675,7 +626,6 @@ export const ALL: APIRoute = async ({ request, url, params, locals }) => {
           if (fd.get('currency')) currency = String(fd.get('currency'));
           if (fd.has('isActive')) isActive = String(fd.get('isActive')) !== 'false';
           if (fd.has('isSoldOut')) isSoldOut = String(fd.get('isSoldOut')) === 'true';
-          if (fd.has('mercadoPagoUrl')) mercadoPagoUrl = String(fd.get('mercadoPagoUrl')) || null;
           if (fd.has('customAttributesJson')) attrsJson = String(fd.get('customAttributesJson'));
           if (fd.get('imageUrl')) imageUrl = String(fd.get('imageUrl')).trim();
           const file = fd.get('file');
@@ -689,22 +639,21 @@ export const ALL: APIRoute = async ({ request, url, params, locals }) => {
           if (b.currency) currency = String(b.currency);
           if (b.isActive !== undefined) isActive = Boolean(b.isActive);
           if (b.isSoldOut !== undefined) isSoldOut = Boolean(b.isSoldOut);
-          if (b.mercadoPagoUrl !== undefined) mercadoPagoUrl = b.mercadoPagoUrl;
           if (b.imageUrl) imageUrl = String(b.imageUrl).trim();
           if (b.customAttributes !== undefined) attrsJson = JSON.stringify(b.customAttributes);
         }
 
         await db
           .prepare(
-            `UPDATE physical_photos SET title=?, image_url=?, price=?, currency=?, is_active=?, is_sold_out=?, mercado_pago_url=?, custom_attributes_json=? WHERE id=?`
+            `UPDATE physical_photos SET title=?, image_url=?, price=?, currency=?, is_active=?, is_sold_out=?, custom_attributes_json=? WHERE id=?`
           )
-          .bind(title, imageUrl, price, currency, isActive ? 1 : 0, isSoldOut ? 1 : 0, mercadoPagoUrl, attrsJson, pid)
+          .bind(title, imageUrl, price, currency, isActive ? 1 : 0, isSoldOut ? 1 : 0, attrsJson, pid)
           .run();
         await purgeHomeAndAlbumCache(url.origin);
         return json(await dbGetPhysicalPhotoById(db, pid));
       }
 
-      if (!action && method === 'DELETE') {
+      if (method === 'DELETE') {
         const auth = await requireAdmin(request, env);
         if (auth instanceof Response) return auth;
         await db.prepare('DELETE FROM physical_photos WHERE id = ?').bind(pid).run();
@@ -776,24 +725,6 @@ export const ALL: APIRoute = async ({ request, url, params, locals }) => {
         await db.prepare('DELETE FROM contact_messages WHERE id = ?').bind(cid).run();
         return new Response(null, { status: 204 });
       }
-    }
-
-    // ================= MERCADO PAGO WEBHOOK =================
-    if (rawPath === 'mercadopago/webhook' && method === 'POST') {
-      if (env.MP_WEBHOOK_SECRET) {
-        const xSig = request.headers.get('x-signature') || '';
-        const xReqId = request.headers.get('x-request-id') || '';
-        const dataId = url.searchParams.get('data.id') || url.searchParams.get('id') || '';
-        const parts = Object.fromEntries(xSig.split(',').map(p => p.trim().split('=')));
-        if (parts.ts && parts.v1 && dataId) {
-          const expected = await hmacSha256Hex(
-            env.MP_WEBHOOK_SECRET,
-            `id:${dataId.toLowerCase()};request-id:${xReqId};ts:${parts.ts};`
-          );
-          if (expected !== parts.v1) return new Response(null, { status: 200 });
-        }
-      }
-      return new Response(null, { status: 200 });
     }
 
     return errJson(404, 'Ruta no encontrada', `Endpoint no encontrado: /api/${rawPath}`);

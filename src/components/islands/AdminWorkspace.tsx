@@ -1204,7 +1204,6 @@ function PhysicalPhotoCrudModal({
     if (!editing.isActive) return 'HIDDEN';
     return editing.isSoldOut ? 'SOLD_OUT' : 'ACTIVE';
   });
-  const [mpUrl, setMpUrl] = useState(editing?.mercadoPagoUrl || '');
   const [imageUrl, setImageUrl] = useState(editing?.imageUrl || '');
   const [file, setFile] = useState<File | null>(null);
   const [attrs, setAttrs] = useState<CustomAttribute[]>(
@@ -1238,7 +1237,6 @@ function PhysicalPhotoCrudModal({
         fd.append('currency', currency);
         fd.append('isActive', String(isActive));
         fd.append('isSoldOut', String(isSoldOut));
-        if (mpUrl.trim()) fd.append('mercadoPagoUrl', mpUrl.trim());
         fd.append('customAttributesJson', JSON.stringify(cleanAttrs));
         await apiFetch(endpoint, { method, body: fd });
       } else {
@@ -1250,7 +1248,6 @@ function PhysicalPhotoCrudModal({
             currency,
             isActive,
             isSoldOut,
-            mercadoPagoUrl: mpUrl.trim() || null,
             imageUrl: imageUrl.trim(),
             customAttributes: cleanAttrs,
           }),
@@ -1291,8 +1288,6 @@ function PhysicalPhotoCrudModal({
             </button>
           ))}
         </div>
-
-        <input type="text" placeholder="Link manual de Mercado Pago (opcional)" value={mpUrl} onInput={e => setMpUrl((e.target as HTMLInputElement).value)} class="w-full bg-[#0b0a09] border border-[#f2ede4]/20 px-3 py-2 text-xs" />
 
         <div class="space-y-2">
           <label class="font-mono-meta text-[#8f877b] block">Fotografía de la obra</label>

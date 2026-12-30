@@ -73,7 +73,6 @@ export const defaultPhysicalPhotos: PhysicalPhotoItem[] = [
     currency: 'ARS',
     isActive: true,
     isSoldOut: false,
-    mercadoPagoUrl: null,
     customAttributes: [
       { label: 'Tamaño', value: '40x60 cm' },
       { label: 'Papel / Soporte', value: 'Algodón Hahnemühle 308g' },
@@ -89,7 +88,6 @@ export const defaultPhysicalPhotos: PhysicalPhotoItem[] = [
     currency: 'ARS',
     isActive: true,
     isSoldOut: false,
-    mercadoPagoUrl: null,
     customAttributes: [
       { label: 'Tamaño', value: '30x45 cm' },
       { label: 'Papel / Soporte', value: 'Fine Art Mate 310g' },
@@ -105,7 +103,6 @@ export const defaultPhysicalPhotos: PhysicalPhotoItem[] = [
     currency: 'ARS',
     isActive: true,
     isSoldOut: false,
-    mercadoPagoUrl: null,
     customAttributes: [
       { label: 'Tamaño', value: '50x70 cm' },
       { label: 'Tipo de Marco', value: 'Marco varilla chata madera paraíso' },
